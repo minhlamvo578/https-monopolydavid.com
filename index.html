@@ -377,7 +377,23 @@ body.fs .stack small{display:block;font-size:.85em}
 .c.bidding{animation:bid .5s steps(2,jump-none) infinite;z-index:6}
 @keyframes bid{from{outline:4px solid #ff2d55;outline-offset:-4px;box-shadow:0 0 16px 7px #ff2d55;filter:brightness(1.6)}to{outline:4px solid #fff;outline-offset:-4px;box-shadow:none;filter:none}}
 #cus[hidden],.chips [hidden]{display:none!important}
+
+#loginGate{position:fixed;inset:0;z-index:1000;display:flex;align-items:center;justify-content:center;padding:20px;background:radial-gradient(circle at 50% 25%,#28634d,#101b18 72%);color:#fff}
+#loginGate[hidden]{display:none}
+.login-card{width:min(420px,100%);padding:30px 24px;border:1px solid #ffffff35;border-radius:22px;background:#10251feF;box-shadow:0 24px 80px #0009;text-align:center}
+.login-card .mark{font-size:58px;margin-bottom:8px}.login-card h2{font-size:26px;margin:4px 0 8px}.login-card p{color:#d5e5dc;line-height:1.6;margin:8px 0 22px}
+#googleLogin{width:100%;padding:13px 16px;border-radius:10px;background:#fff;color:#202124;font-weight:800;font-size:15px}
+#loginStatus{display:block;min-height:20px;margin-top:12px;color:#ffd6a0;font-size:12px}
 </style></head><body data-t="toi">
+<div id="loginGate" role="dialog" aria-modal="true" aria-labelledby="loginTitle">
+  <div class="login-card">
+    <div class="mark">🎲</div>
+    <h2 id="loginTitle">CỜ TỶ PHÚ VIỆT NAM</h2>
+    <p>Đăng nhập bằng Google để vào trò chơi và đồng bộ hồ sơ của bạn trên các thiết bị.</p>
+    <button id="googleLogin" type="button">G&nbsp; Đăng nhập bằng Google</button>
+    <small id="loginStatus" aria-live="polite">Vui lòng đăng nhập để tiếp tục.</small>
+  </div>
+</div>
 <div id="app"><div id="board"><div id="mid"><h1>CỜ TỶ PHÚ</h1><div id="decks"><div class="stack ch" id="dch">❓<b>Cơ Hội</b><small></small></div><div class="stack kv" id="dkv">🎁<b>Khí Vận</b><small></small></div></div><div id="stock"></div><div id="clock"></div><div id="phase"></div><div id="dice"></div><div id="sum"></div><b id="msg" aria-live="polite"></b><div id="act"></div></div></div><div id="dock"></div><div id="side"><div id="info"></div><div id="bar"><button id="spd"></button><button id="hold"></button><button id="auto"></button><button id="rc" hidden></button><button id="mgrb">🏘️ Tài sản</button><button id="trdb">🤝 Trao đổi</button><button id="snd" aria-label="Âm thanh"></button><button id="mus" aria-label="Nhạc nền">🎵</button><select id="th" aria-label="Giao diện"><option value="toi">Đêm thành phố</option><option value="co">Giấy cổ điển</option><option value="go">Gỗ sang trọng</option></select><button id="new">Ván mới</button><button id="me">👤 Hồ sơ</button><button id="full">⛶ Toàn màn hình</button><button id="hide">⇔ Mở rộng bàn</button></div><div id="pls"></div><div id="log"></div></div></div>
 <dialog id="home"></dialog><dialog id="setup"></dialog><dialog id="deed"></dialog><dialog id="mgr"></dialog><dialog id="trade"></dialog><dialog id="prof"></dialog><dialog id="end"></dialog><dialog id="note"></dialog><div id="toast" aria-live="polite"></div><div id="tip" hidden></div>
 <div id="boot" style="position:fixed;inset:0;z-index:99;display:grid;place-items:center;background:#14213d;color:#fff;font:600 18px sans-serif">🎲 Đang tải game…</div>
@@ -1386,11 +1402,27 @@ if (firebaseConfig.apiKey) try {
     load: async id => (await F.getDoc(ref(id))).data(),
     save: (id, data) => F.setDoc(ref(id), data)
   };
+  const gate = document.querySelector('#loginGate');
+  const loginButton = document.querySelector('#googleLogin');
+  const loginStatus = document.querySelector('#loginStatus');
+  loginButton?.addEventListener('click', async () => {
+    loginButton.disabled = true;
+    loginStatus.textContent = 'Đang mở cửa sổ đăng nhập Google…';
+    try { await api.login(); }
+    catch (e) { loginStatus.textContent = 'Đăng nhập chưa thành công: ' + (e.code || e.message); }
+    finally { loginButton.disabled = false; }
+  });
   A.onAuthStateChanged(auth, async u => {
-    user = u; ready = false;
+    user = u;
+    if (gate) gate.hidden = !!u;
+    ready = false;
     document.querySelector('#acc')?.remove(); panel();
     if (u) try { await sync(u); } catch (e) { toast('Chưa đồng bộ được hồ sơ'); }
   });
-} catch (e) { console.warn(e); }
+} catch (e) {
+  console.warn(e);
+  const status = document.querySelector('#loginStatus');
+  if (status) status.textContent = 'Không tải được dịch vụ đăng nhập. Hãy kiểm tra kết nối mạng và cấu hình Firebase.';
+}
 </script>
 </body></html>
