@@ -382,16 +382,20 @@ body.fs .stack small{display:block;font-size:.85em}
 #loginGate[hidden]{display:none}
 .login-card{width:min(420px,100%);padding:30px 24px;border:1px solid #ffffff35;border-radius:22px;background:#10251feF;box-shadow:0 24px 80px #0009;text-align:center}
 .login-card .mark{font-size:58px;margin-bottom:8px}.login-card h2{font-size:26px;margin:4px 0 8px}.login-card p{color:#d5e5dc;line-height:1.6;margin:8px 0 22px}
-#googleLogin{width:100%;padding:13px 16px;border-radius:10px;background:#fff;color:#202124;font-weight:800;font-size:15px}
+#googleLogin,#enterGame{width:100%;padding:13px 16px;border-radius:10px;font-weight:800;font-size:15px;margin:7px 0}
+#googleLogin{background:#fff;color:#202124}
+#enterGame{background:#c51f27;color:#fff;border:2px solid #fff;box-shadow:0 4px 0 #650d13}
+#enterGame[hidden],#googleLogin[hidden]{display:none}
 #loginStatus{display:block;min-height:20px;margin-top:12px;color:#ffd6a0;font-size:12px}
 </style></head><body data-t="toi">
 <div id="loginGate" role="dialog" aria-modal="true" aria-labelledby="loginTitle">
   <div class="login-card">
     <div class="mark">🎲</div>
     <h2 id="loginTitle">CỜ TỶ PHÚ VIỆT NAM</h2>
-    <p>Đăng nhập bằng Google để vào trò chơi và đồng bộ hồ sơ của bạn trên các thiết bị.</p>
+    <p>Đăng nhập bằng Google để lưu hồ sơ và đồng bộ tiến trình. Sau khi xác thực, nhấn nút bên dưới để vào bàn cờ.</p>
     <button id="googleLogin" type="button">G&nbsp; Đăng nhập bằng Google</button>
-    <small id="loginStatus" aria-live="polite">Vui lòng đăng nhập để tiếp tục.</small>
+    <button id="enterGame" type="button" hidden>🎲 Vào trò chơi</button>
+    <small id="loginStatus" aria-live="polite">Đang kiểm tra trạng thái đăng nhập…</small>
   </div>
 </div>
 <div id="app"><div id="board"><div id="mid"><h1>CỜ TỶ PHÚ</h1><div id="decks"><div class="stack ch" id="dch">❓<b>Cơ Hội</b><small></small></div><div class="stack kv" id="dkv">🎁<b>Khí Vận</b><small></small></div></div><div id="stock"></div><div id="clock"></div><div id="phase"></div><div id="dice"></div><div id="sum"></div><b id="msg" aria-live="polite"></b><div id="act"></div></div></div><div id="dock"></div><div id="side"><div id="info"></div><div id="bar"><button id="spd"></button><button id="hold"></button><button id="auto"></button><button id="rc" hidden></button><button id="mgrb">🏘️ Tài sản</button><button id="trdb">🤝 Trao đổi</button><button id="snd" aria-label="Âm thanh"></button><button id="mus" aria-label="Nhạc nền">🎵</button><select id="th" aria-label="Giao diện"><option value="toi">Đêm thành phố</option><option value="co">Giấy cổ điển</option><option value="go">Gỗ sang trọng</option></select><button id="new">Ván mới</button><button id="me">👤 Hồ sơ</button><button id="full">⛶ Toàn màn hình</button><button id="hide">⇔ Mở rộng bàn</button></div><div id="pls"></div><div id="log"></div></div></div>
@@ -1326,7 +1330,7 @@ if(e.dataset.h!==h){e.dataset.h=h;e.innerHTML=h}}
 setInterval(sideInfo,400);
 const fitVh=()=>document.documentElement.style.setProperty('--vh',(window.visualViewport?.height||innerHeight)+'px');fitVh();addEventListener('resize',fitVh);window.visualViewport?.addEventListener('resize',fitVh);
 </script><script type="module">
-// ===== ĐĂNG NHẬP GOOGLE (không đăng nhập = chơi khách) =====
+// ===== TRANG ĐĂNG NHẬP RIÊNG: CHỈ VÀO GAME SAU KHI XÁC NHẬN =====
 const firebaseConfig = {
   apiKey: "AIzaSyAZTtsLXxgAT9DygZGyTXrekvBW-HQZlHA",
   authDomain: "monopoly-david-e8c6f.firebaseapp.com",
@@ -1405,6 +1409,15 @@ if (firebaseConfig.apiKey) try {
   const gate = document.querySelector('#loginGate');
   const loginButton = document.querySelector('#googleLogin');
   const loginStatus = document.querySelector('#loginStatus');
+  const enterButton = document.querySelector('#enterGame');
+  // Luôn giữ trang đăng nhập mở; người dùng tự chọn vào game.
+  enterButton?.addEventListener('click', () => {
+    if (!user) {
+      loginStatus.textContent = 'Bạn cần đăng nhập Google trước khi vào trò chơi.';
+      return;
+    }
+    if (gate) gate.hidden = true;
+  });
   loginButton?.addEventListener('click', async () => {
     loginButton.disabled = true;
     loginStatus.textContent = 'Đang mở cửa sổ đăng nhập Google…';
@@ -1414,10 +1427,21 @@ if (firebaseConfig.apiKey) try {
   });
   A.onAuthStateChanged(auth, async u => {
     user = u;
-    if (gate) gate.hidden = !!u;
     ready = false;
+    if (gate) gate.hidden = false;
+    if (u) {
+      if (loginButton) loginButton.hidden = true;
+      if (enterButton) enterButton.hidden = false;
+      if (loginStatus) loginStatus.textContent = 'Đã xác thực: ' + (u.email || 'tài khoản Google') + '. Nhấn “Vào trò chơi” để tiếp tục.';
+    } else {
+      if (loginButton) loginButton.hidden = false;
+      if (enterButton) enterButton.hidden = true;
+      if (loginStatus) loginStatus.textContent = 'Vui lòng đăng nhập bằng Google để tiếp tục.';
+    }
     document.querySelector('#acc')?.remove(); panel();
-    if (u) try { await sync(u); } catch (e) { toast('Chưa đồng bộ được hồ sơ'); }
+    if (u) try { await sync(u); } catch (e) {
+      if (loginStatus) loginStatus.textContent = 'Đã đăng nhập nhưng chưa đồng bộ được hồ sơ. Bạn vẫn có thể vào trò chơi.';
+    }
   });
 } catch (e) {
   console.warn(e);
