@@ -379,7 +379,8 @@ body.fs .stack small{display:block;font-size:.85em}
 #cus[hidden],.chips [hidden]{display:none!important}
 
 #loginGate{position:fixed;inset:0;z-index:1000;display:flex;align-items:center;justify-content:center;padding:20px;background:radial-gradient(circle at 50% 25%,#28634d,#101b18 72%);color:#fff}
-#loginGate[hidden]{display:none}
+#loginGate{width:100%;height:100%;max-width:none;max-height:none;margin:0;border:0}
+#loginGate:not([open]){display:none}
 .login-card{width:min(420px,100%);padding:30px 24px;border:1px solid #ffffff35;border-radius:22px;background:#10251feF;box-shadow:0 24px 80px #0009;text-align:center}
 .login-card .mark{font-size:58px;margin-bottom:8px}.login-card h2{font-size:26px;margin:4px 0 8px}.login-card p{color:#d5e5dc;line-height:1.6;margin:8px 0 22px}
 #googleLogin,#enterGame{width:100%;padding:13px 16px;border-radius:10px;font-weight:800;font-size:15px;margin:7px 0}
@@ -388,7 +389,7 @@ body.fs .stack small{display:block;font-size:.85em}
 #enterGame[hidden],#googleLogin[hidden]{display:none}
 #loginStatus{display:block;min-height:20px;margin-top:12px;color:#ffd6a0;font-size:12px}
 </style></head><body data-t="toi">
-<div id="loginGate" role="dialog" aria-modal="true" aria-labelledby="loginTitle">
+<dialog id="loginGate" closedby="none" aria-labelledby="loginTitle">
   <div class="login-card">
     <div class="mark">🎲</div>
     <h2 id="loginTitle">CỜ TỶ PHÚ VIỆT NAM</h2>
@@ -397,7 +398,7 @@ body.fs .stack small{display:block;font-size:.85em}
     <button id="enterGame" type="button" hidden>🎲 Vào trò chơi</button>
     <small id="loginStatus" aria-live="polite">Đang kiểm tra trạng thái đăng nhập…</small>
   </div>
-</div>
+</dialog>
 <div id="app"><div id="board"><div id="mid"><h1>CỜ TỶ PHÚ</h1><div id="decks"><div class="stack ch" id="dch">❓<b>Cơ Hội</b><small></small></div><div class="stack kv" id="dkv">🎁<b>Khí Vận</b><small></small></div></div><div id="stock"></div><div id="clock"></div><div id="phase"></div><div id="dice"></div><div id="sum"></div><b id="msg" aria-live="polite"></b><div id="act"></div></div></div><div id="dock"></div><div id="side"><div id="info"></div><div id="bar"><button id="spd"></button><button id="hold"></button><button id="auto"></button><button id="rc" hidden></button><button id="mgrb">🏘️ Tài sản</button><button id="trdb">🤝 Trao đổi</button><button id="snd" aria-label="Âm thanh"></button><button id="mus" aria-label="Nhạc nền">🎵</button><select id="th" aria-label="Giao diện"><option value="toi">Đêm thành phố</option><option value="co">Giấy cổ điển</option><option value="go">Gỗ sang trọng</option></select><button id="new">Ván mới</button><button id="me">👤 Hồ sơ</button><button id="full">⛶ Toàn màn hình</button><button id="hide">⇔ Mở rộng bàn</button></div><div id="pls"></div><div id="log"></div></div></div>
 <dialog id="home"></dialog><dialog id="setup"></dialog><dialog id="deed"></dialog><dialog id="mgr"></dialog><dialog id="trade"></dialog><dialog id="prof"></dialog><dialog id="end"></dialog><dialog id="note"></dialog><div id="toast" aria-live="polite"></div><div id="tip" hidden></div>
 <div id="boot" style="position:fixed;inset:0;z-index:99;display:grid;place-items:center;background:#14213d;color:#fff;font:600 18px sans-serif">🎲 Đang tải game…</div>
@@ -1320,6 +1321,7 @@ chips();preview();goOnline();draw();openHome();$('#back').onclick=leaveRoom;$('#
 wake();{const miss=[!window.THREE&&'đồ họa 3D (dùng biểu tượng thay thế)',!window.Peer&&'chơi online'].filter(Boolean);if(miss.length)setTimeout(()=>toast('Không tải được: '+miss.join(', ')),500)}
 try{const c=sessionStorage.getItem('ctpJoin');if(c){sessionStorage.removeItem('ctpJoin');openSetup();$('#code').value=c;join()}else if(pref('ctpIn')){openSetup();$('#code').value=pref('ctpIn');join()}else if(readSave())resume()}catch(e){}
 $('#boot')?.remove();
+$('#loginGate').oncancel=e=>e.preventDefault();$('#loginGate').showModal();
 function sideInfo(){const e=$('#info');if(!e||!E.S||!document.body.classList.contains('fs'))return;const pr=myPrompt();let h='';
 if(pr?.kind==='buy'){const i=pr.data.i,b=Engine.BOARD[i],R=Engine.RENT[i];
 const rows=b.t==='street'?['Đất trống','1 nhà','2 nhà','3 nhà','4 nhà','Khách sạn'].map((t,k)=>[t,'$'+R[k]]):b.t==='station'?[1,2,3,4].map(n=>['Có '+n+' bến','$'+(25<<(n-1))]):[['1 công ty','4 × xúc xắc'],['2 công ty','10 × xúc xắc']];
@@ -1416,7 +1418,7 @@ if (firebaseConfig.apiKey) try {
       loginStatus.textContent = 'Bạn cần đăng nhập Google trước khi vào trò chơi.';
       return;
     }
-    if (gate) gate.hidden = true;
+    gate?.close();
   });
   loginButton?.addEventListener('click', async () => {
     loginButton.disabled = true;
@@ -1428,7 +1430,7 @@ if (firebaseConfig.apiKey) try {
   A.onAuthStateChanged(auth, async u => {
     user = u;
     ready = false;
-    if (gate) gate.hidden = false;
+    if (gate && !gate.open) gate.showModal();
     if (u) {
       if (loginButton) loginButton.hidden = true;
       if (enterButton) enterButton.hidden = false;
