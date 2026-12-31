@@ -1309,4 +1309,88 @@ h=P.map((p,k)=>p.out?'':`<div class="ip"><div><b style="color:${p.color}">${esc(
 if(e.dataset.h!==h){e.dataset.h=h;e.innerHTML=h}}
 setInterval(sideInfo,400);
 const fitVh=()=>document.documentElement.style.setProperty('--vh',(window.visualViewport?.height||innerHeight)+'px');fitVh();addEventListener('resize',fitVh);window.visualViewport?.addEventListener('resize',fitVh);
-</script></body></html>
+</script><script type="module">
+// ===== ĐĂNG NHẬP GOOGLE (không đăng nhập = chơi khách) =====
+const firebaseConfig = {
+  apiKey: "AIzaSyAZTtsLXxgAT9DygZGyTXrekvBW-HQZlHA",
+  authDomain: "monopoly-david-e8c6f.firebaseapp.com",
+  projectId: "monopoly-david-e8c6f",
+  appId: "1:616532319869:web:3e3b920641611e2d139b14"
+};
+const ls = localStorage;
+let user = null, api = null, timer, ready = false;
+
+const push = () => api && user && ready
+  ? api.save(user.uid, {p: ls.getItem('ctpProfile'), at: +ls.getItem('ctpAt') || Date.now()})
+      .catch(() => toast('Chưa lưu được hồ sơ lên mạng'))
+  : Promise.resolve();
+
+const oldSave = window.saveMe;
+window.saveMe = () => {
+  oldSave();
+  ls.setItem('ctpAt', Date.now());
+  clearTimeout(timer); timer = setTimeout(push, 1500);
+};
+
+const busy = () => (E.S && !E.S.end) || NET.code;
+
+function panel() {
+  const d = document.querySelector('#prof');
+  if (d.dataset.tab !== 'me' || d.querySelector('#acc')) return;
+  const box = document.createElement('div'), note = document.createElement('small'),
+        b = document.createElement('button');
+  box.id = 'acc'; b.type = 'button';
+  note.textContent = user ? 'Đã đăng nhập: ' + user.email + ' ' : 'Bạn đang chơi với tư cách khách. ';
+  b.textContent = user ? 'Đăng xuất' : 'Đăng nhập bằng Google';
+  b.onclick = async () => {
+    if (!api) return toast('Chưa cấu hình hoặc chưa tải được đăng nhập');
+    if (busy()) return toast('Hãy kết thúc ván hoặc rời phòng trước');
+    try {
+      if (!user) return await api.login();
+      await push();
+      await api.logout();
+      ['ctpUid','ctpAt','ctpProfile','ctpName'].forEach(k => ls.removeItem(k));
+      location.reload();
+    } catch (e) { toast('Lỗi đăng nhập: ' + (e.code || e.message)); }
+  };
+  box.append(note, b); d.append(box);
+}
+const oldUI = window.profileUI;
+window.profileUI = tab => { oldUI(tab); panel(); };
+
+async function sync(u) {
+  const cloud = await api.load(u.uid), owner = ls.getItem('ctpUid');
+  ls.setItem('ctpUid', u.uid);
+  if (cloud && (owner !== u.uid || cloud.at > (+ls.getItem('ctpAt') || 0))) {
+    ls.setItem('ctpAt', cloud.at);
+    if (cloud.p !== ls.getItem('ctpProfile')) {
+      ls.setItem('ctpProfile', cloud.p); location.reload();
+    }
+    ready = true; return;
+  }
+  if (!cloud && owner && owner !== u.uid) {
+    ls.removeItem('ctpProfile'); ls.removeItem('ctpName'); location.reload(); return;
+  }
+  ready = true; await push();
+}
+
+if (firebaseConfig.apiKey) try {
+  const V = 'https://www.gstatic.com/firebasejs/10.12.2/';
+  const [{initializeApp}, A, F] = await Promise.all(
+    ['app','auth','firestore'].map(n => import(V + 'firebase-' + n + '.js')));
+  const app = initializeApp(firebaseConfig), auth = A.getAuth(app), db = F.getFirestore(app);
+  const ref = id => F.doc(db, 'players', id);
+  api = {
+    login: () => A.signInWithPopup(auth, new A.GoogleAuthProvider()),
+    logout: () => A.signOut(auth),
+    load: async id => (await F.getDoc(ref(id))).data(),
+    save: (id, data) => F.setDoc(ref(id), data)
+  };
+  A.onAuthStateChanged(auth, async u => {
+    user = u; ready = false;
+    document.querySelector('#acc')?.remove(); panel();
+    if (u) try { await sync(u); } catch (e) { toast('Chưa đồng bộ được hồ sơ'); }
+  });
+} catch (e) { console.warn(e); }
+</script>
+</body></html>
