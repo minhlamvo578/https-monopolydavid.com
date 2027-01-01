@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="vi"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>Cờ Tỷ Phú Việt Nam</title>
+<title>Tỷ Phú David</title>
 <meta name="claude:search" content="Trò chơi Cờ Tỷ Phú tiếng Việt kiểu Monopoly với 40 ô tên đường phố. 2 đến 4 người hoặc máy tung xúc xắc, mua đất, đấu giá, xây nhà, cầm cố. Có trao đổi đất, giao diện đêm thành phố, giấy và gỗ.">
 <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
@@ -378,27 +378,41 @@ body.fs .stack small{display:block;font-size:.85em}
 @keyframes bid{from{outline:4px solid #ff2d55;outline-offset:-4px;box-shadow:0 0 16px 7px #ff2d55;filter:brightness(1.6)}to{outline:4px solid #fff;outline-offset:-4px;box-shadow:none;filter:none}}
 #cus[hidden],.chips [hidden]{display:none!important}
 
-#loginGate{position:fixed;inset:0;z-index:1000;display:flex;align-items:center;justify-content:center;padding:20px;background:radial-gradient(circle at 50% 25%,#28634d,#101b18 72%);color:#fff}
-#loginGate{width:100%;height:100%;max-width:none;max-height:none;margin:0;border:0}
-#loginGate:not([open]){display:none}
-.login-card{width:min(420px,100%);padding:30px 24px;border:1px solid #ffffff35;border-radius:22px;background:#10251feF;box-shadow:0 24px 80px #0009;text-align:center}
-.login-card .mark{font-size:58px;margin-bottom:8px}.login-card h2{font-size:26px;margin:4px 0 8px}.login-card p{color:#d5e5dc;line-height:1.6;margin:8px 0 22px}
-#googleLogin,#enterGame{width:100%;padding:13px 16px;border-radius:10px;font-weight:800;font-size:15px;margin:7px 0}
-#googleLogin{background:#fff;color:#202124}
-#enterGame{background:#c51f27;color:#fff;border:2px solid #fff;box-shadow:0 4px 0 #650d13}
-#enterGame[hidden],#googleLogin[hidden]{display:none}
-#loginStatus{display:block;min-height:20px;margin-top:12px;color:#ffd6a0;font-size:12px}
+#loginGate:not(#_):not(#__){position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:0;border:0;overflow:auto;color:#fdf6e3!important;background:radial-gradient(ellipse at 50% 0,#2fbf8a,#0b7a57 45%,#043d2e)!important;font-family:system-ui,sans-serif}
+#loginGate:not(#_):not(#__):not([open]){display:none}
+#lgBg{position:fixed;inset:0;overflow:hidden;pointer-events:none;perspective:900px}
+#lgBoard{position:absolute;left:50%;top:58%;width:max(900px,120vmax);aspect-ratio:1;translate:-50% -50%;transform:rotateX(60deg) rotateZ(45deg);display:grid;grid:repeat(9,1fr)/repeat(9,1fr);gap:5px;opacity:.55;filter:blur(1.5px)}
+#lgBoard i{background:linear-gradient(var(--c) 24%,#fdf3d8 0);border-radius:5px;box-shadow:5px 5px 0 #b8913e}
+#lgBg span{position:absolute;font-size:var(--s);filter:blur(var(--b));animation:lgF 6s ease-in-out infinite alternate}
+#lgBg .coin{width:var(--s);height:var(--s);border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff3b0,#f2bd2c 55%,#a66f08);box-shadow:inset 0 0 0 4px #ffd65a}
+@keyframes lgF{to{translate:0 -18px;rotate:8deg}}
+#lgLang:not(#_):not(#__){position:absolute;z-index:2;top:max(12px,env(safe-area-inset-top));right:12px;padding:9px 12px;border-radius:99px;border:1px solid #fff8;background:#043d2ecc;color:#fff;font:600 14px system-ui}
+#lgWrap{position:relative;min-height:100%;display:flex;align-items:center;justify-content:center;padding:64px 16px 24px;box-sizing:border-box}
+#lgCard:not(#_):not(#__){width:min(400px,100%);box-sizing:border-box;padding:26px 24px;border-radius:26px;background:#06392bb8;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border:1px solid #ffe29a99;box-shadow:0 30px 80px #0008,inset 0 1px #fff5;text-align:center}
+#lgCard:not(#_):not(#__) h2{margin:0;font:900 clamp(32px,9vw,42px)/1 Georgia,serif;color:#ffd65a;text-shadow:0 3px 0 #8a5a00,0 10px 24px #0008}
+#lgCard:not(#_):not(#__) p{margin:10px 0 14px;font-size:14px;color:#fdf6e3}
+#lgCard:not(#_):not(#__) input,#lgCard:not(#_):not(#__) button{width:100%;box-sizing:border-box;margin:5px 0;padding:12px 14px;border-radius:12px;font:700 15px system-ui}
+#lgCard:not(#_):not(#__) input{border:1px solid #fff6;background:#fdf6e3;color:#10251f;font-weight:500}
+#lgCard:not(#_):not(#__) button{cursor:pointer;border:2px solid #fdf6e3;background:transparent;color:#fdf6e3;transition:transform .15s,filter .15s}
+#lgCard:not(#_):not(#__) button:hover{transform:translateY(-2px);filter:brightness(1.12)}#lgCard:not(#_):not(#__) button:active{transform:scale(.97)}
+#lgCard:not(#_):not(#__) :focus-visible,#lgLang:not(#_):not(#__):focus-visible{outline:3px solid #7fe7ff;outline-offset:2px}
+#lgCard:not(#_):not(#__) #lgIn,#lgCard:not(#_):not(#__) #enterGame{border:0;background:linear-gradient(#ffe27a,#eaa81c);color:#33230a;box-shadow:0 4px 0 #8a5a00}
+#lgCard:not(#_):not(#__) #lgGuest{border:0;background:#fdf6e3;color:#06503a;box-shadow:0 4px 0 #b8913e}
+#lgCard:not(#_):not(#__) #googleLogin{border:0;padding:8px;text-decoration:underline;font-weight:500;box-shadow:none!important}
+#lgCard:not(#_):not(#__) [hidden]{display:none}
+#loginStatus{display:block;min-height:18px;margin-top:8px;font-size:13px;color:#ffe29a}
+@media(orientation:landscape) and (max-height:560px){#lgWrap{padding:12px 130px 12px 16px}#lgCard:not(#_):not(#__){width:min(640px,100%);display:grid;grid-template-columns:1fr 1fr;gap:0 20px;align-items:center;padding:16px 20px}#lgCard:not(#_):not(#__) input,#lgCard:not(#_):not(#__) button{padding:9px}}
+@media(prefers-reduced-motion:reduce){#loginGate:not(#_):not(#__) *{animation:none!important;transition:none!important}}
 </style></head><body data-t="toi">
 <dialog id="loginGate" closedby="none" aria-labelledby="loginTitle">
-  <div class="login-card">
-    <div class="mark">🎲</div>
-    <h2 id="loginTitle">CỜ TỶ PHÚ VIỆT NAM</h2>
-    <p>Đăng nhập bằng Google để lưu hồ sơ và đồng bộ tiến trình. Sau khi xác thực, nhấn nút bên dưới để vào bàn cờ.</p>
-    <button id="googleLogin" type="button">G&nbsp; Đăng nhập bằng Google</button>
-    <button id="enterGame" type="button" hidden>🎲 Vào trò chơi</button>
-    <small id="loginStatus" aria-live="polite">Đang kiểm tra trạng thái đăng nhập…</small>
-  </div>
-</dialog>
+<div id="lgBg" aria-hidden="true"><div id="lgBoard"><i style="--c:#e5484d"></i><i style="--c:#f2bd2c"></i><i style="--c:#1f9d6b"></i><i style="--c:#3b82c4"></i><i style="--c:#e87ab0"></i><i style="--c:#f08a3c"></i><i style="--c:#e5484d"></i><i style="--c:#f2bd2c"></i><i style="--c:#1f9d6b"></i><i style="--c:#f2bd2c"></i><b></b><b></b><b></b><b></b><b></b><b></b><b></b><i style="--c:#3b82c4"></i><i style="--c:#1f9d6b"></i><b></b><b></b><b></b><b></b><b></b><b></b><b></b><i style="--c:#e87ab0"></i><i style="--c:#3b82c4"></i><b></b><b></b><b></b><b></b><b></b><b></b><b></b><i style="--c:#f08a3c"></i><i style="--c:#e87ab0"></i><b></b><b></b><b></b><b></b><b></b><b></b><b></b><i style="--c:#e5484d"></i><i style="--c:#f08a3c"></i><b></b><b></b><b></b><b></b><b></b><b></b><b></b><i style="--c:#f2bd2c"></i><i style="--c:#e5484d"></i><b></b><b></b><b></b><b></b><b></b><b></b><b></b><i style="--c:#1f9d6b"></i><i style="--c:#f2bd2c"></i><b></b><b></b><b></b><b></b><b></b><b></b><b></b><i style="--c:#3b82c4"></i><i style="--c:#1f9d6b"></i><i style="--c:#3b82c4"></i><i style="--c:#e87ab0"></i><i style="--c:#f08a3c"></i><i style="--c:#e5484d"></i><i style="--c:#f2bd2c"></i><i style="--c:#1f9d6b"></i><i style="--c:#3b82c4"></i><i style="--c:#e87ab0"></i></div><span class="coin" style="left:8%;top:14%;--s:54px;--b:1px;animation-delay:-0s"></span><span class="coin" style="left:84%;top:72%;--s:70px;--b:2px;animation-delay:-2s"></span><span class="coin" style="left:14%;top:78%;--s:36px;--b:0px;animation-delay:-4s"></span><span class="" style="left:82%;top:16%;--s:64px;--b:0px;animation-delay:-1s">🎲</span><span class="" style="left:5%;top:48%;--s:44px;--b:3px;animation-delay:-3s">🎲</span><span class="" style="left:68%;top:6%;--s:60px;--b:4px;animation-delay:-2s">🏨</span><span class="" style="left:24%;top:5%;--s:46px;--b:3px;animation-delay:-5s">🏠</span><span class="" style="left:90%;top:45%;--s:52px;--b:4px;animation-delay:-0s">🏠</span></div>
+<select id="lgLang" aria-label="Language"><option value="vi">🌐 Tiếng Việt</option><option value="en">🌐 English</option></select>
+<div id="lgWrap"><div id="lgCard">
+<div><h2 id="loginTitle">TỶ PHÚ DAVID</h2><p data-t="sub"></p><button id="lgGuest" type="button" data-t="guest"></button><small id="loginStatus" aria-live="polite"></small></div>
+<div><div id="lgForm"><input id="lgMail" type="email" autocomplete="email" aria-label="Email" placeholder="Email"><input id="lgPass" type="password" autocomplete="current-password">
+<button id="lgIn" type="button" data-t="in"></button><button id="lgUp" type="button" data-t="up"></button><button id="googleLogin" type="button" data-t="google"></button></div>
+<button id="enterGame" type="button" data-t="enter" hidden></button></div>
+</div></div></dialog>
 <div id="app"><div id="board"><div id="mid"><h1>CỜ TỶ PHÚ</h1><div id="decks"><div class="stack ch" id="dch">❓<b>Cơ Hội</b><small></small></div><div class="stack kv" id="dkv">🎁<b>Khí Vận</b><small></small></div></div><div id="stock"></div><div id="clock"></div><div id="phase"></div><div id="dice"></div><div id="sum"></div><b id="msg" aria-live="polite"></b><div id="act"></div></div></div><div id="dock"></div><div id="side"><div id="info"></div><div id="bar"><button id="spd"></button><button id="hold"></button><button id="auto"></button><button id="rc" hidden></button><button id="mgrb">🏘️ Tài sản</button><button id="trdb">🤝 Trao đổi</button><button id="snd" aria-label="Âm thanh"></button><button id="mus" aria-label="Nhạc nền">🎵</button><select id="th" aria-label="Giao diện"><option value="toi">Đêm thành phố</option><option value="co">Giấy cổ điển</option><option value="go">Gỗ sang trọng</option></select><button id="new">Ván mới</button><button id="me">👤 Hồ sơ</button><button id="full">⛶ Toàn màn hình</button><button id="hide">⇔ Mở rộng bàn</button></div><div id="pls"></div><div id="log"></div></div></div>
 <dialog id="home"></dialog><dialog id="setup"></dialog><dialog id="deed"></dialog><dialog id="mgr"></dialog><dialog id="trade"></dialog><dialog id="prof"></dialog><dialog id="end"></dialog><dialog id="note"></dialog><div id="toast" aria-live="polite"></div><div id="tip" hidden></div>
 <div id="boot" style="position:fixed;inset:0;z-index:99;display:grid;place-items:center;background:#14213d;color:#fff;font:600 18px sans-serif">🎲 Đang tải game…</div>
@@ -1331,6 +1345,17 @@ h=P.map((p,k)=>p.out?'':`<div class="ip"><div><b style="color:${p.color}">${esc(
 if(e.dataset.h!==h){e.dataset.h=h;e.innerHTML=h}}
 setInterval(sideInfo,400);
 const fitVh=()=>document.documentElement.style.setProperty('--vh',(window.visualViewport?.height||innerHeight)+'px');fitVh();addEventListener('resize',fitVh);window.visualViewport?.addEventListener('resize',fitVh);
+</script><script>
+{const T={vi:{sub:'Mua đất, xây nhà, thành tỷ phú',guest:'Chơi như khách',in:'Đăng nhập',up:'Đăng ký',google:'Đăng nhập bằng Google',enter:'Vào trò chơi',pass:'Mật khẩu (ít nhất 6 ký tự)',wait:'Đang xử lý…',load:'Đang tải dịch vụ đăng nhập, thử lại sau giây lát.',need:'Hãy nhập email và mật khẩu.',err:'Chưa thành công: ',hi:'Đã đăng nhập: '},
+en:{sub:'Buy land, build houses, get rich',guest:'Play as guest',in:'Log in',up:'Register',google:'Log in with Google',enter:'Enter game',pass:'Password (6+ characters)',wait:'Working…',load:'Sign-in is still loading, try again shortly.',need:'Enter your email and password.',err:'That didn’t work: ',hi:'Signed in: '}};
+const $g=i=>document.getElementById(i);let L='vi',last=['',''];try{L=localStorage.getItem('ctpLang')||L}catch(e){}
+window.gateMsg=(k,x='')=>{last=[k,x];$g('loginStatus').textContent=k?T[L][k]+x:''};
+const paint=()=>{document.querySelectorAll('#loginGate [data-t]').forEach(e=>e.textContent=T[L][e.dataset.t]);$g('lgPass').placeholder=T[L].pass;gateMsg(...last)};
+$g('lgLang').value=L;$g('lgLang').onchange=e=>{L=e.target.value;try{localStorage.setItem('ctpLang',L)}catch(_){}paint()};
+const enter=()=>{window.gateDone=true;$g('loginGate').close()};$g('lgGuest').onclick=enter;$g('enterGame').onclick=enter;
+const run=async k=>{if(!window.ctpAuth)return gateMsg('load');const m=$g('lgMail').value.trim(),p=$g('lgPass').value;if(k!=='google'&&(!m||!p))return gateMsg('need');gateMsg('wait');try{await window.ctpAuth[k](m,p)}catch(e){gateMsg('err',e.code||e.message)}};
+$g('lgIn').onclick=()=>run('in');$g('lgUp').onclick=()=>run('up');$g('googleLogin').onclick=()=>run('google');
+$g('lgPass').onkeydown=e=>{if(e.key==='Enter')run('in')};paint()}
 </script><script type="module">
 // ===== TRANG ĐĂNG NHẬP RIÊNG: CHỈ VÀO GAME SAU KHI XÁC NHẬN =====
 const firebaseConfig = {
@@ -1409,41 +1434,15 @@ if (firebaseConfig.apiKey) try {
     save: (id, data) => F.setDoc(ref(id), data)
   };
   const gate = document.querySelector('#loginGate');
-  const loginButton = document.querySelector('#googleLogin');
-  const loginStatus = document.querySelector('#loginStatus');
-  const enterButton = document.querySelector('#enterGame');
-  // Luôn giữ trang đăng nhập mở; người dùng tự chọn vào game.
-  enterButton?.addEventListener('click', () => {
-    if (!user) {
-      loginStatus.textContent = 'Bạn cần đăng nhập Google trước khi vào trò chơi.';
-      return;
-    }
-    gate?.close();
-  });
-  loginButton?.addEventListener('click', async () => {
-    loginButton.disabled = true;
-    loginStatus.textContent = 'Đang mở cửa sổ đăng nhập Google…';
-    try { await api.login(); }
-    catch (e) { loginStatus.textContent = 'Đăng nhập chưa thành công: ' + (e.code || e.message); }
-    finally { loginButton.disabled = false; }
-  });
+  window.ctpAuth = {google: api.login, in: (m, p) => A.signInWithEmailAndPassword(auth, m, p), up: (m, p) => A.createUserWithEmailAndPassword(auth, m, p)};
   A.onAuthStateChanged(auth, async u => {
-    user = u;
-    ready = false;
-    if (gate && !gate.open) gate.showModal();
-    if (u) {
-      if (loginButton) loginButton.hidden = true;
-      if (enterButton) enterButton.hidden = false;
-      if (loginStatus) loginStatus.textContent = 'Đã xác thực: ' + (u.email || 'tài khoản Google') + '. Nhấn “Vào trò chơi” để tiếp tục.';
-    } else {
-      if (loginButton) loginButton.hidden = false;
-      if (enterButton) enterButton.hidden = true;
-      if (loginStatus) loginStatus.textContent = 'Vui lòng đăng nhập bằng Google để tiếp tục.';
-    }
+    user = u; ready = false;
+    if (!window.gateDone && !gate.open) gate.showModal();
+    document.querySelector('#lgForm').hidden = !!u;
+    document.querySelector('#enterGame').hidden = !u;
+    gateMsg(u ? 'hi' : '', u ? u.email : '');
     document.querySelector('#acc')?.remove(); panel();
-    if (u) try { await sync(u); } catch (e) {
-      if (loginStatus) loginStatus.textContent = 'Đã đăng nhập nhưng chưa đồng bộ được hồ sơ. Bạn vẫn có thể vào trò chơi.';
-    }
+    if (u) try { await sync(u); } catch (e) { console.warn(e); }
   });
 } catch (e) {
   console.warn(e);
