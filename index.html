@@ -1253,7 +1253,7 @@ h.oncancel=e=>e.preventDefault();h.onclick=e=>{const m=e.target.closest('button'
 applyMode(m);openSetup();intro(m)};h.open||h.showModal()}
 // ================= PHÒNG CHỜ =================
 const TYPE=t=>t==='-1'?'Người':'Máy '+LV[+t];
-function profileRows(){const list=Object.values(LOC).filter(l=>l.name!==ME.name);for(const k of[1,2,3]){const e=$('#prf'+k);e.hidden=!!NET.guest||!list.length||$('#a'+k).value!=='-1'||!!NET.lobby[k]||mode==='online';if(e.hidden)continue;e.innerHTML='<option value="">👤 Hồ sơ đã lưu…</option>'+list.map(l=>`<option ${l.name===$('#n'+k).value?'selected':''} value="${esc(l.name)}">${esc(l.av)} ${esc(l.name)}</option>`).join('')}}
+function profileRows(){const list=Object.values(LOC).filter(l=>l.name!==ME.name);for(const k of[1,2,3]){const e=$('#prf'+k);e.hidden=!!NET.guest||!list.length||$('#a'+k).value!=='-1'||!!NET.lobby[k]||mode==='online';if(e.hidden)continue;e.innerHTML='<option value="">👤 Hồ sơ đã lưu…</option>'+list.map(l=>`<option ${l.name===$('#n'+k).value?'selected':''} value="${esc(l.name)}">${/^f\d+$/.test(l.av)?'🙂':esc(l.av)} ${esc(l.name)}</option>`).join('')}}
 function useProfile(k){const name=$('#prf'+k).value,l=LOC[name];if(!l)return;if([0,1,2,3].some(j=>j!==k&&$('#a'+j).value!=='-2'&&$('#n'+j).value===name))return toast('Hồ sơ này đã có người chọn');$('#n'+k).value=name;if(TK.includes(l.tk)&&![0,1,2,3].some(j=>j!==k&&$('#k'+j).value===l.tk))$('#k'+k).value=l.tk}
 const DIE=['#fff','#d32f2f','#fbc02d','#39ff14','#00a86b','#1e63d6','#7b3fb5','#ec6ca8','#2e9d46','#f57c00','#8d5a2b','#c0c6cc','linear-gradient(135deg,#f44,#fd0,#3c6,#36f,#a4f)'];
 function chips(){for(const id of['k0','k1','k2','k3','map','dc','ds']){const s=$('#'+id),box=document.createElement('span');box.className='chips';box.dataset.for=id;
@@ -1364,7 +1364,7 @@ const push = () => (lbQueue(), api && user && ready)
 // ===== BẢNG XẾP HẠNG =====
 let fb = null, lbTimer, lbSig = '', lbTab = 'all', lbKey = 'wins', lbSeq = 0, lbRows = [];
 const LB_KEYS = {wins:'Số trận thắng', stars:'Sao thành tựu', bestNetWorth:'Tài sản cao nhất', level:'Level', rankPoints:'Điểm xếp hạng'};
-const lbData = () => ({name: String(ME.name || 'Người chơi').slice(0,24), avatar: String(ME.av || '🙂').slice(0,12),
+const lbData = () => ({name: String(ME.name || 'Người chơi').slice(0,24), avatar: String(ME.av || '🙂').slice(0,10) + (ME.frame ? '|' + num(ME.frame) : ''),
   wins: num(ME.tot.wins), games: num(ME.tot.games), stars: ME.ach.length, bestNetWorth: num(ME.tot.best),
   level: lvInfo(ME.tot).lv, winStreak: num(ME.tot.streak), bestStreak: num(ME.tot.bestStreak), rankPoints: num(ME.tot.rp)});
 
@@ -1415,7 +1415,7 @@ for (const id of ['home', 'prof']) {
 }
 
 const pct = r => r.games ? Math.round(r.wins / r.games * 100) + '%' : '0%';
-const lbFace = r => face(AV.includes(r.avatar) || /^f\d{7}(\d\d)?$/.test(r.avatar) ? r.avatar : AV[0], r.name);
+const lbFace = r => { const [a, f] = String(r.avatar || '').split('|'); return `<span class="fr fr${num(f)}">${face(AV.includes(a) || /^f\d{7}(\d\d)?$/.test(a) ? a : AV[0], r.name)}</span>`; };
 const line = (r, rank) => `<button class="ln ${rank >= 1 && rank <= 3 ? 'p' + rank : ''}" data-view="${esc(r.uid)}"><span class="nm">${['🥇','🥈','🥉'][rank-1] || '#' + rank} ${lbFace(r)} ${esc(r.name)}</span><small>🔥 Chuỗi ${num(r.winStreak)}, kỷ lục ${num(r.bestStreak)}${lbKey === 'rankPoints' ? ', 🏅 ' + num(r.rankPoints) + ' điểm' : ''}</small><span class="st">${[['🏆 Thắng', num(r.wins)], ['⭐ Sao', num(r.stars)], ['📈 Tỷ lệ', pct(r)], ['💰 Tài sản', '$' + num(r.bestNetWorth)], ['🎖️ Level', num(r.level) || 1]].map(([k, v]) => `<span><i>${k}</i><b>${v}</b></span>`).join('')}</span></button>`;
 
 window.lbFetch = async () => {
@@ -1425,7 +1425,7 @@ window.lbFetch = async () => {
 };
 
 function lbOpen() {
-  lbQ('header').innerHTML = `<div class="row"><b style="flex:1">🏆 Bảng xếp hạng</b><button data-close>Đóng</button></div>
+  lbQ('header').innerHTML = `<div class="row"><b style="flex:1">🏆 Bảng xếp hạng</b><button data-av>🎨 Avatar</button><button data-close>Đóng</button></div>
   <div class="row"><button data-tab="all">Toàn cầu</button><button data-tab="friends">Bạn bè</button>
   <select aria-label="Sắp xếp theo">${Object.entries(LB_KEYS).map(([k,v]) => `<option value="${k}">${v}</option>`).join('')}</select></div>`;
   lbQ('select').value = lbKey;
@@ -1490,6 +1490,7 @@ lb.addEventListener('click', async e => {
   if (!t) return;
   const say = s => { const m = lbQ('#lbMsg'); if (m) m.textContent = s; };
   if ('close' in t.dataset) return lb.close();
+  if ('av' in t.dataset) { lb.close(); return profileUI('me'); }
   if (t.dataset.tab) { lbTab = t.dataset.tab; return lbLoad(); }
   if ('retry' in t.dataset || 'back' in t.dataset) return lbLoad();
   if ('copy' in t.dataset) return navigator.clipboard?.writeText(user.uid).then(() => say('Đã chép mã ID'), () => say('Mã của bạn: ' + user.uid)) ?? say('Mã của bạn: ' + user.uid);
@@ -1622,5 +1623,22 @@ if (firebaseConfig.apiKey) try {
   const status = document.querySelector('#loginStatus');
   if (status) status.textContent = 'Không tải được dịch vụ đăng nhập. Hãy kiểm tra kết nối mạng và cấu hình Firebase.';
 }
+</script>
+<style>.fr{display:inline-block;vertical-align:middle;border-radius:14px;border:3px solid transparent;padding:1px}.fr1{border-color:#b87333}.fr2{border-color:#aab4c0}.fr3{border-color:#e6a800;box-shadow:0 0 6px #ffd54a}.fr4{border-color:#38c6e0;box-shadow:0 0 8px #7de8ff}.fr5{border:3px solid;border-image:linear-gradient(45deg,red,orange,yellow,green,blue,violet) 1}</style>
+<script>
+// ===== MỞ KHÓA THEO LEVEL =====
+(()=>{
+const NEED={ds:[1,1,2,4,6,9,12],dc:[1,1,1,1,2,3,4,5,6,7,8,10,15],f4:[1,1,8,3,5,2],f5:[1,1,2,4],fr:[1,3,6,10,15,20]};
+const FRN=['Không','Đồng','Bạc','Vàng','Kim cương','Cầu vồng'];
+function lock(sel,need){if(!sel)return;const lv=lvInfo(ME.tot).lv;[...sel.options].forEach(o=>{const n=need[+o.value]||1;o.dataset.t=o.dataset.t||o.textContent;
+ const off=n>lv&&!o.selected,txt=o.dataset.t+(off?' 🔒 Lv '+n:'');if(o.disabled!==off)o.disabled=off;if(o.textContent!==txt)o.textContent=txt})}
+function apply(){lock($('#ds'),NEED.ds);lock($('#dc'),NEED.dc);const d=$('#prof');lock(d.querySelector('[data-f="4"]'),NEED.f4);lock(d.querySelector('[data-f="5"]'),NEED.f5);
+ const box=d.querySelector('.fpick'),pf=d.querySelector('#pface');if(!box)return;
+ if(!d.querySelector('#frm')){const l=document.createElement('label');l.innerHTML='Khung viền <select id="frm">'+FRN.map((n,k)=>'<option value="'+k+'">'+n+'</option>').join('')+'</select>';box.append(l);
+  const s=l.querySelector('select');s.value=num(ME.frame);s.onchange=()=>{ME.frame=+s.value;saveMe();pf.className='fr fr'+ME.frame;apply()};pf.className='fr fr'+num(ME.frame)}
+ lock($('#frm'),NEED.fr)}
+new MutationObserver(apply).observe($('#prof'),{childList:true,subtree:true});
+document.addEventListener('pointerdown',apply,true);document.addEventListener('focusin',apply,true);apply();
+})();
 </script>
 </body></html>
