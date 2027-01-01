@@ -389,8 +389,12 @@ body.fs .stack small{display:block;font-size:.85em}
 #enterGame[hidden],#googleLogin[hidden]{display:none}
 #loginStatus{display:block;min-height:20px;margin-top:12px;color:#ffd6a0;font-size:12px}
 </style><style>.wdl{display:flex;flex-wrap:wrap;gap:4px;margin:8px 0}
-.sq{display:inline-flex!important;align-items:center;justify-content:center;width:28px!important;height:28px;min-height:0!important;padding:0!important;margin:0!important;border:0!important;border-radius:5px!important;color:#fff!important;font:800 18px/1 sans-serif!important;vertical-align:middle}
-.sq.w{background:#16a34a!important}.sq.d{background:#6b7280!important}.sq.l{background:#dc2626!important}</style>
+.hsq{display:inline-flex!important;align-items:center;justify-content:center;width:28px!important;height:28px;min-height:0!important;padding:0!important;margin:0!important;border:0!important;border-radius:5px!important;color:#fff!important;font:800 18px/1 sans-serif!important;vertical-align:middle}
+.hsq.w{background:#16a34a!important}.hsq.d{background:#6b7280!important}.hsq.l{background:#dc2626!important}</style>
+<style>@media(orientation:landscape) and (max-height:600px){
+body #mid #mbot{position:static!important;margin:auto 0 0!important;padding-top:2px}
+body #mid #mbot .seat{aspect-ratio:auto!important;font-size:.75em}
+body #mid #msg{position:relative;z-index:3}}</style>
 </head><body data-t="toi">
 <dialog id="loginGate" closedby="none" aria-labelledby="loginTitle">
   <div class="login-card">
@@ -803,7 +807,7 @@ d.dataset.pr=E.PR?.id;paint();d.showModal()}
 function offerHTML(o){const side=(s,k)=>`<div><b>${esc(P[k].name)} đưa</b>${s.props.map(i=>`<div class="chip" style="border-color:${band(Engine.BOARD[i])}">${esc(nameOf(i))} $${Engine.BOARD[i].p}${E.S.sq[i].m?' (cầm cố)':''}</div>`).join('')}${s.cards?`<div>🎟️ ${s.cards} thẻ ra tù</div>`:''}${s.cash?`<div>💵 $${s.cash}</div>`:''}${!s.props.length&&!s.cards&&!s.cash?'<div>Không có gì</div>':''}</div>`;return`<div class="cols">${side(o.give,o.from)}${side(o.get,o.to)}</div>`}
 // ---- bảng hành động theo ngữ cảnh
 const btn=(v,t,off,cls='')=>`<button data-v="${esc(v)}" class="${cls}" ${off?'disabled':''}>${t}</button>`;
-function panelHTML(){const pr=E.PR;if(NET.watch)return`<div class="side-box"><p>👁 <b>Đang xem</b></p><button data-ui="leave">Thoát xem</button></div>`;if(!pmPrompt())PM=false;if(NET.guest&&NET.down&&E.S&&!E.S.end)return`<div class="side-box"><p>📡 <b>Mất kết nối với chủ phòng</b><br>Đang tự kết nối lại (lần ${(NET.tries||0)+1})…</p><button data-ui="leave">Thoát, không tính thua</button><button data-ui="copy">📋 Sao chép mã phòng</button></div>`;if(E.S?.paused&&!E.S.end){const away=P.filter(p=>p.away&&!p.out).map(p=>esc(p.name)).join(', ');return`<div class="side-box"><p>⏸ <b>TẠM DỪNG</b><br>${away} đã rời ván. Đang chờ vào lại.${NET.code?' Mã phòng: <b>'+esc(NET.code)+'</b>':''}</p>${NET.code?'<button data-ui="copy">📋 Sao chép mã phòng</button>':''}${NET.guest?'<button data-ui="leave">Thoát ván</button>':'<button data-ui="botin">🤖 Cho máy chơi thay</button><p><small>Sau 2 phút máy tự chơi thay, bạn kia vẫn vào lại được.</small></p>'}</div>`}if(E.S&&!pr&&!E.S.end&&!NET.guest&&E.S.phase==='play'&&P[E.S.cur]?.ai>=0)return'<button data-ui="rush">⏭ Tua nhanh lượt máy</button>';if(!E.S||!pr)return E.S?.end?'<button data-ui="result">Xem kết quả</button>':'';const p=P[pr.seat],d=pr.data;const cd=p.ai<0&&d.end?'<span>⏱ <b id="cd"></b>s</span>':'';if(!myPrompt())return`<p>Đang chờ <b style="color:${esc(p.color)}">${esc(p.name)}</b>… ${cd}</p>`;
+function panelHTML(){const pr=E.PR;if(NET.watch)return`<div class="side-box"><p>👁 <b>Đang xem</b></p><button data-ui="leave">Thoát xem</button></div>`;if(!pmPrompt())PM=false;if(NET.guest&&NET.down&&E.S&&!E.S.end)return`<div class="side-box"><p>📡 <b>Mất kết nối với chủ phòng</b><br>Đang tự kết nối lại (lần ${(NET.tries||0)+1})…</p><button data-ui="leave">Thoát, không tính thua</button><button data-ui="copy">📋 Sao chép mã phòng</button></div>`;if(E.S?.paused&&!E.S.end){const away=P.filter(p=>p.away&&!p.out).map(p=>esc(p.name)).join(', ');return`<div class="side-box"><p>⏸ <b>TẠM DỪNG</b><br>${away} đã rời ván. Đang chờ vào lại.${NET.code?' Mã phòng: <b>'+esc(NET.code)+'</b>':''}</p>${NET.code?'<button data-ui="copy">📋 Sao chép mã phòng</button>':''}${NET.guest?'<button data-ui="leave">Thoát ván</button>':'<button data-ui="botin">🤖 Cho máy chơi thay</button><p><small>Sau 2 phút máy tự chơi thay, bạn kia vẫn vào lại được.</small></p>'}</div>`}if(E.S&&!pr&&!E.S.end&&!NET.guest&&E.S.phase==='play'&&P[E.S.cur]?.ai>=0)return'<button data-ui="rush">⏭ Tua nhanh lượt máy</button>';if(!E.S||!pr)return E.S?.end?'<button data-ui="result">Xem kết quả</button><button data-ui="home">🏠 Về sảnh</button>':'';const p=P[pr.seat],d=pr.data;const cd=p.ai<0&&d.end?'<span>⏱ <b id="cd"></b>s</span>':'';if(!myPrompt())return`<p>Đang chờ <b style="color:${esc(p.color)}">${esc(p.name)}</b>… ${cd}</p>`;
 const head=t=>`<p><b style="color:${esc(p.color)}">${esc(p.tk)} ${esc(p.name)}</b> · $${p.cash} · ${cd}<br>${t}</p>`,ui=(a,t)=>`<button data-ui="${a}">${t}</button>`;
 switch(pr.kind){
 case'turn':return head((p.jail?`Đang ở tù, lượt ${p.jail}/3`:'Đến lượt bạn'))+(E.S.offer?btn('roll','⏳ Chờ trả lời trao đổi',1,'main'):btn('roll','🎲 Tung xúc xắc',0,'main'))+(p.jail?btn('payjail','Nộp $50',p.cash<50)+btn('usecard','🎟️ Dùng thẻ',!p.cards.length):'')+ui('mgr',canBuild(pr.seat)?'🏠 Mua nhà/KS':'🏘️ Tài sản')+(E.owned(pr.seat).length?ui('pk',PM?'✅ Xong':'👆 Cầm cố/Bán'):'')+ui('trade','🤝 Trao đổi')+(p.cards.length?ui('sellcard','🎟️ Bán thẻ'):'')+swapHTML(pr.seat);
@@ -834,7 +838,7 @@ document.addEventListener('click',e=>{if(!e.target.closest('[data-quit]'))return
 d.onclick=ev=>{const b=ev.target.closest('button');if(!b)return;const k=b.dataset.k;d.close();d.remove();if(k===undefined)return;if(NET.guest)NET.conns[0]?.send({t:'quit'});else E.surrender(+k)};d.oncancel=()=>d.remove();document.body.append(d);d.showModal()},true);
 function panelClick(e){const t=e.target.closest('button');if(!t||t.disabled)return;const{v,ui}=t.dataset,pr=myPrompt();
 if(v!==undefined&&pr?.kind==='bid'&&v!=='pass'&&v-pr.data.bid>=500&&!sure(t))return;
-if(v!==undefined)return pick(/^\d+$/.test(v)?+v:v);if(ui==='pk'){PM=!PM;if(PM){needTime();toast('Chạm vào ô đất của bạn')}return draw()}if(ui==='result')return showEnd(E.S.end);if(ui==='copy')return copyCode();
+if(v!==undefined)return pick(/^\d+$/.test(v)?+v:v);if(ui==='pk'){PM=!PM;if(PM){needTime();toast('Chạm vào ô đất của bạn')}return draw()}if(ui==='result')return showEnd(E.S.end);if(ui==='home')return goLobby();if(ui==='copy')return copyCode();
 if(ui==='rush'){G.rush=E.S.t0+':'+E.S.turn;[...WAITS].forEach(f=>f());return}
 if(ui==='leave'){NET.stop=true;NET.watch||pref('ctpIn','');return location.reload()}
 if(ui==='botin'){if(!sure(t))return;P.forEach((p,k)=>{if(p.away){p.away=false;p.ai=2;E.S.log.unshift(`Máy chơi thay ${p.name}`)}});unpause();P.forEach((p,k)=>{if(p.remote&&p.ai>=0)E.takeOver(k)});draw();return send()}
@@ -963,7 +967,7 @@ if(!ME||!/^\d{8}$/.test(ME.id)){let old='';try{old=localStorage.getItem('ctpName
 for(const[k,v]of Object.entries({ach:[],hist:[],friends:{},reqs:{}}))if(!ME[k]||typeof ME[k]!=='object')ME[k]=v;ME.tot={games:0,wins:0,best:0,built:0,hotel:0,co:0,khi:0,...ME.tot};ME.hist=ME.hist.filter(h=>h?.rows?.[h.rank-1]);
 function saveMe(){try{localStorage.setItem('ctpProfile',JSON.stringify(ME))}catch(e){}}saveMe();
 const resOf=h=>{const m=h.rows[h.rank-1];return m.place!==1||h.quit===m.seat?-1:h.draw?0:1};
-const sqUI=(r,k)=>{const[c,t,n]=r>0?['w','+','Thắng']:r<0?['l','−','Thua']:['d','=','Hòa'];return k===undefined?`<i class="sq ${c}" title="${n}" aria-label="${n}">${t}</i>`:`<button type="button" class="sq ${c}" data-go="game" data-id="${k}" aria-label="${n}, xem chi tiết">${t}</button>`};
+const sqUI=(r,k)=>{const[c,t,n]=r>0?['w','+','Thắng']:r<0?['l','−','Thua']:['d','=','Hòa'];return k===undefined?`<i class="hsq ${c}" title="${n}" aria-label="${n}">${t}</i>`:`<button type="button" class="hsq ${c}" data-go="game" data-id="${k}" aria-label="${n}, xem chi tiết">${t}</button>`};
 const frBtn=id=>!/^\d{8}$/.test(id)||id===ME.id?'':ME.friends[id]?' <small>✅ Bạn bè</small>':ME.sent?.includes(id)&&!ME.reqs[id]?' <small>⏳ Đã gửi lời mời</small>':` <button type="button" data-fr="${id}">➕ Kết bạn</button>`;
 const myCard=()=>({...info(ME),id:ME.id,name:ME.name,av:ME.av,tot:ME.tot,ach:ME.ach,last:ME.hist.slice(0,5).map(h=>({d:h.d,rank:h.rank,n:h.rows.length,net:h.rows[h.rank-1].net,map:h.map,r:resOf(h)}))});
 
@@ -1001,7 +1005,8 @@ return(solo?`<h2>${{'THẮNG':'🏆','THUA':'💀','HÒA':'🤝'}[verdict(end,me
 let outSeen=new Set;
 function lostNotice(){P.forEach((p,k)=>{const id=E.S.t0+':'+k;if(!p.out||!isLocal(k)||outSeen.has(id))return;outSeen.add(id);if(E.S.end)return;
 const d=$('#end');d.innerHTML=`<h2>💀 ${esc(p.name)} đã THUA</h2><p>Lý do: ${esc(p.why||'phá sản')}.</p><button data-x>Xem tiếp</button>`;d.onclick=e=>{if('x'in e.target.dataset)d.close()};d.open||d.showModal()})}
-function showEnd(end,got=[]){const d=$('#end');d.innerHTML=`<h3>Kết quả ván (${num(end.mins)} phút, ${esc(end.map)})</h3>${end.rounds?`<p>Số vòng: <b>${num(end.rounds)}</b> · Tổng số lượt: <b>${num(end.turns)}</b></p>`:''}${verdictHTML(end)}${got.length?`<p><b>Thành tựu mới: ${got.map(a=>a[1]+' '+a[2]).join(', ')}</b></p>`:''}${table(end.rows)}<p><small>Số in đậm là cao nhất trong hàng.</small></p>${end.rows.some(r=>r.out)?'<p><small>💥 Phá sản: số liệu tính tại lúc phá sản.</small></p>':''}<button data-x>Đóng</button>`;d.onclick=e=>{if('x'in e.target.dataset)d.close()};d.open||d.showModal()}
+function goLobby(){pref('ctpIn','');try{sessionStorage.removeItem('ctpJoin')}catch(e){}NET.peer?.destroy();location.reload()}
+function showEnd(end,got=[]){const d=$('#end');d.innerHTML=`<h3>Kết quả ván (${num(end.mins)} phút, ${esc(end.map)})</h3>${end.rounds?`<p>Số vòng: <b>${num(end.rounds)}</b> · Tổng số lượt: <b>${num(end.turns)}</b></p>`:''}${verdictHTML(end)}${got.length?`<p><b>Thành tựu mới: ${got.map(a=>a[1]+' '+a[2]).join(', ')}</b></p>`:''}${table(end.rows)}<p><small>Số in đậm là cao nhất trong hàng.</small></p>${end.rows.some(r=>r.out)?'<p><small>💥 Phá sản: số liệu tính tại lúc phá sản.</small></p>':''}${E.S?.end?'<button data-home>🏠 Về sảnh</button>':''}<button data-x>Đóng</button>`;d.onclick=e=>{if('home'in e.target.dataset)return goLobby();if('x'in e.target.dataset)d.close()};d.open||d.showModal()}
 // hồ sơ
 const day=d=>new Date(d).toLocaleDateString('vi-VN');
 const achUI=has=>ACH.map(([k,i,n,m])=>`<div class="ach ${has.includes(k)?'':'no'}">${i} <b>${n}</b><br><small>${m}</small></div>`).join('');
@@ -1020,7 +1025,7 @@ pt=(i,r)=>{const q=Math.PI/3*i-Math.PI/2;return`${(150+r*Math.cos(q)).toFixed(1)
 return`<svg viewBox="0 0 300 220" style="display:block;width:100%;max-width:320px;margin:auto" role="img" aria-label="Biểu đồ lục giác">${[25,50,75].map(r=>`<polygon points="${poly(()=>r)}" fill="none" stroke="currentColor" opacity=".3"/>`).join('')}<polygon points="${poly(x=>x[1]*.75)}" fill="#c8161d" fill-opacity=".45" stroke="#c8161d" stroke-width="2"/>${ax.map((x,i)=>{const[px,py]=pt(i,94).split(',');return`<text x="${px}" y="${py}" text-anchor="middle" font-size="11" fill="currentColor">${x[0]} ${Math.round(x[1])}</text>`}).join('')}</svg>
 <details><summary>Cách chấm (trung bình ${g} ván)</summary><small>Vốn: tiền mặt cuối và cao nhất, trừ khi cầm cố.<br>Phát triển: nhà, khách sạn, giá trị nhà đất.<br>Kiểm soát: bộ màu và số bằng khoán.<br>Đàm phán: số lần trao đổi và bộ màu đạt được.<br>May rủi: tránh phá sản, ít cầm cố, thu thuê so với trả thuê.<br>Chiến thuật: nhịp đi vòng, lương, thẻ thưởng, tiền thuê mỗi lượt.<br>Ván dưới 5 lượt không tính.</small></details>`}
 const xpOf=t=>{const n=k=>Math.max(0,num(t?.[k]));return n('games')*50+n('wins')*100+n('draws')*40+n('built')*5+n('hotel')*20+Math.floor(n('best')/100)+n('rxp')-n('cut')};
-const lvInfo=t=>{const xp=xpOf(t),lv=Math.floor((1+Math.sqrt(1+8*xp/100))/2),cur=xp-50*lv*(lv-1),need=100*lv;return{lv,xp,cur,need,pct:Math.floor(cur/need*100)}};
+const lvInfo=t=>{const xp=xpOf(t),lv=Math.min(100,Math.floor((1+Math.sqrt(1+8*xp/100))/2)),need=100*lv,cur=lv===100?need:xp-50*lv*(lv-1);return{lv,xp,cur,need,pct:Math.floor(cur/need*100)}};
 const lvUI=t=>{const l=lvInfo(t);return`<p>⭐ <b>Level ${l.lv}</b> (${l.cur}/${l.need} XP, ${l.pct}%)<br><progress max="100" value="${l.pct}" style="width:100%"></progress><br>🔥 Chuỗi thắng: <b>${num(t.streak)}</b>, kỷ lục: <b>${num(t.bestStreak)}</b><br>🏅 Điểm xếp hạng: <b>${num(t.rp)}</b> (thắng ${num(t.rw)}/${num(t.rg)} ván)</p>`};
 const seatTot=(p,k)=>p.card?.tot||(k===mineSeat()?ME.tot:LOC[p.name]?.tot);
 const seatLv=(p,k)=>p.ai>=0?[3,7,12,18,25][p.ai]||1:num(p.lv)||lvInfo(seatTot(p,k)).lv;
@@ -1773,6 +1778,10 @@ function season(){const n=seasonNo(),s=ME.season;if(!s)ME.season={n,hist:[]};els
 // ---- Nhiệm vụ: [khoá, tên, mục tiêu, coin, xp, khung]
 function quests(){const d=now(),day=ymd(d),w=Math.floor((d/864e5+3)/7),q=[['d'+day,'games','Hôm nay: chơi 2 ván',2,60,40],['d'+day,'wins','Hôm nay: thắng 1 ván',1,80,50],
 ['w'+w,'house','Tuần: xây 10 nhà',10,200,120],['w'+w,'hotel','Tuần: xây 2 khách sạn',2,200,120],['w'+w,'rent','Tuần: thu $3000 tiền thuê',3000,220,120],['w'+w,'friend','Tuần: 3 ván cùng bạn online',3,250,150]];
+const mo='m'+day.slice(0,7),se='s'+seasonNo();
+q.push(['d'+day,'house','Hôm nay: xây 3 nhà',3,70,40],['d'+day,'friend','Hôm nay: 1 ván cùng bạn online',1,80,50],
+[mo,'games','Tháng: chơi 30 ván',30,600,400],[mo,'wins','Tháng: thắng 10 ván',10,800,500],
+[se,'games','Mùa giải: chơi 60 ván',60,1200,800],[se,'wins','Mùa giải: thắng 25 ván',25,2000,1200]);
 for(const[id,name,f,on]of EV)if(on(d))q.push([id+(id==='ny'&&d.getMonth()===11?d.getFullYear()+1:d.getFullYear()),'games',name+': chơi 3 ván',3,300,150,f]);return q}
 const Q=k=>(ME.q=ME.q||{})[k]=ME.q[k]||{};
 function claim(x){const[key,s,,goal,coin,xp,f]=x,o=Q(key);if(o['x'+s]||!host()&&num(o[s])<goal)return;o['x'+s]=1;ME.coin=num(ME.coin)+coin;ME.tot.rxp=num(ME.tot.rxp)+xp;if(f)ME.own['fr:'+f]=1}
