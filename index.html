@@ -1726,6 +1726,9 @@ if(a.k){const it=ITEMS[a.k][1][a.i];pv={k:a.k,i:a.i};if(a.k==='fr')pv.fr=it[0];l
 if('eq'in a||'buy'in a){const k=pv.k,it=ITEMS[k][1][pv.i];if('buy'in a){if(has(k,it)||ME.coin<it[2].c)return;ME.coin-=it[2].c;ME.own[k+':'+it[0]]=1}if(has(k,it)){if(k==='fr')ME.frame=it[0];else{C()[k]=it[0];if(k==='t')pref('ctpTheme',it[0])}}pv={};saveMe();equipped()}
 if(a.q)claim(quests()[a.q]);draw();d.scrollTop=y};
 d.onclose=()=>{pv={};equipped()};$('#wdb').onclick=()=>{draw();d.showModal()};
+// Màn hình chính là dialog toàn màn hình nên nút nổi bị che: gắn thêm nút vào trong đó
+const home=$('#home'),addBtn=()=>{if(home.querySelector('#wdh'))return;const b=document.createElement('button');b.id='wdh';b.type='button';b.textContent='🎒 Tủ đồ & Nhiệm vụ';b.style.margin='8px';b.onclick=e=>{e.stopPropagation();draw();d.showModal()};home.prepend(b)};
+new MutationObserver(addBtn).observe(home,{childList:true});addBtn();
 $('#th').onchange=e=>{C().t=e.target.value;pref('ctpTheme',C().t);saveMe();look(C())};
 for(const[id,name]of ITEMS.t[1].slice(3))$('#th').add(new Option(name,id));
 $('#th').addEventListener('pointerdown',()=>[...$('#th').options].forEach(o=>{o.disabled=!has('t',ITEMS.t[1].find(x=>x[0]===o.value))}));
