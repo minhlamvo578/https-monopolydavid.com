@@ -1013,7 +1013,7 @@ function radar(t){const g=num(t.rn),ax=['Vốn','Phát triển','Kiểm soát','
 pt=(i,r)=>{const q=Math.PI/3*i-Math.PI/2;return`${(150+r*Math.cos(q)).toFixed(1)},${(110+r*Math.sin(q)).toFixed(1)}`},poly=f=>ax.map((x,i)=>pt(i,f(x))).join(' ');
 return`<svg viewBox="0 0 300 220" style="display:block;width:100%;max-width:320px;margin:auto" role="img" aria-label="Biểu đồ lục giác">${[25,50,75].map(r=>`<polygon points="${poly(()=>r)}" fill="none" stroke="currentColor" opacity=".3"/>`).join('')}<polygon points="${poly(x=>x[1]*.75)}" fill="#c8161d" fill-opacity=".45" stroke="#c8161d" stroke-width="2"/>${ax.map((x,i)=>{const[px,py]=pt(i,94).split(',');return`<text x="${px}" y="${py}" text-anchor="middle" font-size="11" fill="currentColor">${x[0]} ${Math.round(x[1])}</text>`}).join('')}</svg>
 <details><summary>Cách chấm (trung bình ${g} ván)</summary><small>Vốn: tiền mặt cuối và cao nhất, trừ khi cầm cố.<br>Phát triển: nhà, khách sạn, giá trị nhà đất.<br>Kiểm soát: bộ màu và số bằng khoán.<br>Đàm phán: số lần trao đổi và bộ màu đạt được.<br>May rủi: tránh phá sản, ít cầm cố, thu thuê so với trả thuê.<br>Chiến thuật: nhịp đi vòng, lương, thẻ thưởng, tiền thuê mỗi lượt.<br>Ván dưới 5 lượt không tính.</small></details>`}
-const xpOf=t=>{const n=k=>Math.max(0,num(t?.[k]));return n('games')*50+n('wins')*100+n('draws')*40+n('built')*5+n('hotel')*20+Math.floor(n('best')/100)+n('rxp')};
+const xpOf=t=>{const n=k=>Math.max(0,num(t?.[k]));return n('games')*50+n('wins')*100+n('draws')*40+n('built')*5+n('hotel')*20+Math.floor(n('best')/100)+n('rxp')-n('cut')};
 const lvInfo=t=>{const xp=xpOf(t),lv=Math.floor((1+Math.sqrt(1+8*xp/100))/2),cur=xp-50*lv*(lv-1),need=100*lv;return{lv,xp,cur,need,pct:Math.floor(cur/need*100)}};
 const lvUI=t=>{const l=lvInfo(t);return`<p>⭐ <b>Level ${l.lv}</b> (${l.cur}/${l.need} XP, ${l.pct}%)<br><progress max="100" value="${l.pct}" style="width:100%"></progress><br>🔥 Chuỗi thắng: <b>${num(t.streak)}</b>, kỷ lục: <b>${num(t.bestStreak)}</b><br>🏅 Điểm xếp hạng: <b>${num(t.rp)}</b> (thắng ${num(t.rw)}/${num(t.rg)} ván)</p>`};
 const seatTot=(p,k)=>p.card?.tot||(k===mineSeat()?ME.tot:LOC[p.name]?.tot);
@@ -1600,7 +1600,7 @@ if (firebaseConfig.apiKey) try {
     finally { loginButton.disabled = false; }
   });
   A.onAuthStateChanged(auth, async u => {
-    user = u;
+    user = u; window.CTP_USER = u; document.dispatchEvent(new Event('ctp-auth'));
     ready = false;
     if (gate && !gate.open) gate.showModal();
     if (u) {
@@ -1630,15 +1630,107 @@ if (firebaseConfig.apiKey) try {
 (()=>{
 const NEED={ds:[1,1,2,4,6,9,12],dc:[1,1,1,1,2,3,4,5,6,7,8,10,15],f4:[1,1,8,3,5,2],f5:[1,1,2,4],fr:[1,3,6,10,15,20]};
 const FRN=['Không','Đồng','Bạc','Vàng','Kim cương','Cầu vồng'];
-function lock(sel,need){if(!sel)return;const lv=lvInfo(ME.tot).lv;[...sel.options].forEach(o=>{const n=need[+o.value]||1;o.dataset.t=o.dataset.t||o.textContent;
+function lock(sel,need){if(!sel)return;const u=window.CTP_USER,o_=typeof OWNER_CONFIG!=='undefined'&&u&&(OWNER_CONFIG.HOST_UIDS.includes(u.uid)||u.emailVerified&&OWNER_CONFIG.HOST_EMAILS.includes(u.email)),lv=o_?999:lvInfo(ME.tot).lv;[...sel.options].forEach(o=>{const n=need[+o.value]||1;o.dataset.t=o.dataset.t||o.textContent;
  const off=n>lv&&!o.selected,txt=o.dataset.t+(off?' 🔒 Lv '+n:'');if(o.disabled!==off)o.disabled=off;if(o.textContent!==txt)o.textContent=txt})}
 function apply(){lock($('#ds'),NEED.ds);lock($('#dc'),NEED.dc);const d=$('#prof');lock(d.querySelector('[data-f="4"]'),NEED.f4);lock(d.querySelector('[data-f="5"]'),NEED.f5);
  const box=d.querySelector('.fpick'),pf=d.querySelector('#pface');if(!box)return;
- if(!d.querySelector('#frm')){const l=document.createElement('label');l.innerHTML='Khung viền <select id="frm">'+FRN.map((n,k)=>'<option value="'+k+'">'+n+'</option>').join('')+'</select>';box.append(l);
-  const s=l.querySelector('select');s.value=num(ME.frame);s.onchange=()=>{ME.frame=+s.value;saveMe();pf.className='fr fr'+ME.frame;apply()};pf.className='fr fr'+num(ME.frame)}
- lock($('#frm'),NEED.fr)}
+ const pfr=pf;if(pfr)pfr.className='fr fr'+num(ME.frame)}
 new MutationObserver(apply).observe($('#prof'),{childList:true,subtree:true});
 document.addEventListener('pointerdown',apply,true);document.addEventListener('focusin',apply,true);apply();
+})();
+</script>
+<style>
+body[data-t=tet]{--bg:#5c0d12;--cell:#ffe9b8;--ink:#4a0b0b;--mid:#a3161d;--line:#d9a520;--btn:#c4161c}
+body[data-t=noel]{--bg:#0c2b22;--cell:#eef6f1;--ink:#12302a;--mid:#1f5a45;--line:#b8323a;--btn:#b8323a}
+body[data-t=bien]{--bg:#06405a;--cell:#fff3d6;--ink:#0b3a4a;--mid:#1686a6;--line:#0a5a70;--btn:#d9622b}
+body[data-t=tet] #mid,body[data-t=noel] #mid{color:#fff}
+body[data-ac=ngoc]{--btn:#0f8a6a}body[data-ac=tim]{--btn:#7b3fd1}body[data-ac=kim]{--btn:#9a6b00}
+body[data-sc=sao] #mid{background-image:radial-gradient(#fff8 1px,transparent 2px);background-size:23px 29px}
+body[data-sc=hoa] #mid::before,body[data-sc=hoa] #mid::after,body[data-sc=den] #mid::before,body[data-sc=den] #mid::after{position:absolute;font-size:3em;top:4px;left:4px;content:'🌸';pointer-events:none}
+body[data-sc] #mid{position:relative}body[data-sc=hoa] #mid::after,body[data-sc=den] #mid::after{left:auto;right:4px}
+body[data-sc=den] #mid::before,body[data-sc=den] #mid::after{content:'🏮'}
+body[data-fx=vang] .die{box-shadow:0 0 12px 3px #ffd54a}body[data-fx=bang] .die{box-shadow:0 0 12px 3px #6fe3ff}
+body[data-fx=xoay] .roll{animation:wsp .25s linear infinite}@keyframes wsp{to{transform:rotate(360deg)}}
+.fr{position:relative}.fr6,.fr7,.fr8,.fr9,.fr10{border:3px double}
+.fr6{border-color:#e03131}.fr7{border-color:#d9a520}.fr8{border-color:#1f9d55}.fr9{border-color:#f08c00}.fr10{border-color:#1098ad}
+.fr6::after,.fr7::after,.fr8::after,.fr9::after,.fr10::after{position:absolute;right:-7px;top:-9px;font-size:13px}
+.fr6::after{content:'🎆'}.fr7::after{content:'🧧'}.fr8::after{content:'🎄'}.fr9::after{content:'🥮'}.fr10::after{content:'🌴'}
+#wd{max-width:min(94vw,460px);max-height:88vh;overflow:auto;background:var(--bg);color:var(--ink);border:2px solid var(--line);border-radius:12px}
+#wd button{margin:3px}#wdb{position:fixed;left:8px;bottom:calc(8px + env(safe-area-inset-bottom));z-index:9}
+</style>
+<dialog id="wd"></dialog><button id="wdb">🎒 Tủ đồ</button>
+<script>
+// ===== TỦ ĐỒ, NHIỆM VỤ, COIN, MÙA RANK =====
+// Quyền Chủ máy chủ chỉ suy ra từ tài khoản Google đang đăng nhập, không lưu vào localStorage.
+// CẢNH BÁO: coin, đồ, RP nằm ở client nên vẫn sửa được. Muốn chống gian lận: Cloud Functions ghi
+// vào collection riêng, Firestore Rules cấm client ghi (rules không đọc được chuỗi JSON players/{uid}.p).
+const OWNER_CONFIG={HOST_UIDS:['quR6I9RhNKYRCCv7IMd1ADVX8k83'],HOST_EMAILS:[]}; // điền UID hoặc email của bạn
+const SEASON={start:'2027-01-01',days:60};
+const DEV_DATE=''; // vd '2027-12-24' để thử sự kiện (chỉ chạy trên localhost)
+(()=>{
+const host=()=>{const u=window.CTP_USER;return!!u&&(OWNER_CONFIG.HOST_UIDS.includes(u.uid)||u.emailVerified&&OWNER_CONFIG.HOST_EMAILS.includes(u.email))};
+const now=()=>DEV_DATE&&location.hostname==='localhost'?new Date(DEV_DATE+'T12:00'):new Date();
+const ymd=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const md=(a,b)=>d=>{const x=ymd(d).slice(5);return a>b?x>=a||x<=b:x>=a&&x<=b},span=l=>d=>l.some(([a,b])=>ymd(d)>=a&&ymd(d)<=b);
+// [id, tên, khung thưởng, đang diễn ra?] — ngày âm lịch cần thêm mỗi năm
+const EV=[['ny','Tết Dương lịch',6,md('12-28','01-07')],['tet','Tết Nguyên đán',7,span([['2027-02-01','2027-02-15'],['2028-01-21','2028-02-04']])],
+['noel','Giáng sinh',8,md('12-15','12-27')],['tt','Trung thu',9,span([['2027-09-08','2027-09-18'],['2028-09-26','2028-10-06']])],['he','Hè',10,md('06-01','08-31')]];
+const FREE={},lv=n=>({l:n}),co=n=>({c:n});
+const ITEMS={t:['Chủ đề',[['toi','Đêm thành phố'],['co','Giấy cổ điển'],['go','Gỗ sang trọng'],['bien','Biển hè',lv(4)],['noel','Giáng sinh',co(600)],['tet','Tết đỏ',co(800)]]],
+sc:['Cảnh bàn',[['','Trơn'],['sao','Trời sao',lv(3)],['hoa','Góc hoa đào',co(300)],['den','Đèn lồng',co(450)]]],
+ac:['Màu nhấn',[['','Theo chủ đề'],['ngoc','Ngọc',lv(2)],['tim','Tím',co(200)],['kim','Hoàng kim',lv(10)]]],
+fr:['Khung viền',[[0,'Không'],[1,'Đồng',lv(3)],[2,'Bạc',lv(6)],[3,'Vàng',lv(10)],[4,'Kim cương',lv(15)],[5,'Cầu vồng',lv(20)],...EV.map(e=>[e[2],e[1],{e:e[1]}])]],
+fx:['Hiệu ứng xúc xắc',[['','Thường'],['xoay','Xoay tít',lv(5)],['vang','Hào quang vàng',co(400)],['bang','Băng giá',co(400)]]]};
+const C=()=>{ME.cos=ME.cos||{t:pref('ctpTheme')||'toi'};ME.own=ME.own||{};ME.coin=num(ME.coin);return ME.cos};
+const has=(k,it)=>host()||!it[2]||it[2].l&&lvInfo(ME.tot).lv>=it[2].l||!!ME.own[k+':'+it[0]];
+function look(c){const b=document.body.dataset;b.t=c.t||'toi';b.sc=c.sc||'';b.ac=c.ac||'';b.fx=c.fx||''}
+function equipped(){const c=C();for(const k in ITEMS){const id=k==='fr'?num(ME.frame):c[k]||'',it=ITEMS[k][1].find(x=>x[0]===id);if(it&&!has(k,it)){if(k==='fr')ME.frame=0;else c[k]=''}}look(c);$('#th').value=c.t||'toi'}
+// ---- Mùa & rank: dùng RP xuyên suốt để giữ tương thích tot.rp và bảng xếp hạng; bậc cao hiện thêm sao (25 RP/sao)
+const TIER=['Đồng','Bạc','Vàng','Bạch Kim','Kim Cương','Tinh Anh','Cao Thủ','Thần Bài'],MIN=[0,100,220,360,520,700,900,1150];
+const rankName=rp=>{let i=MIN.length-1;while(rp<MIN[i])i--;return TIER[i]+(i>=5?' '+'★'+Math.floor((rp-MIN[i])/25):'')};
+const seasonNo=()=>Math.max(0,Math.floor((now()-new Date(SEASON.start+'T00:00'))/864e5/SEASON.days));
+function season(){const n=seasonNo(),s=ME.season;if(!s)ME.season={n,hist:[]};else if(n>s.n){s.hist.unshift({id:'S'+(s.n+1),rp:num(ME.tot.rp)});s.hist.length=Math.min(s.hist.length,12);ME.tot.rp=Math.floor(num(ME.tot.rp)*Math.pow(.6,n-s.n));s.n=n}if(host())ME.tot.rp=Math.max(1500,num(ME.tot.rp))}
+// ---- Nhiệm vụ: [khoá, tên, mục tiêu, coin, xp, khung]
+function quests(){const d=now(),day=ymd(d),w=Math.floor((d/864e5+3)/7),q=[['d'+day,'games','Hôm nay: chơi 2 ván',2,60,40],['d'+day,'wins','Hôm nay: thắng 1 ván',1,80,50],
+['w'+w,'house','Tuần: xây 10 nhà',10,200,120],['w'+w,'hotel','Tuần: xây 2 khách sạn',2,200,120],['w'+w,'rent','Tuần: thu $3000 tiền thuê',3000,220,120],['w'+w,'friend','Tuần: 3 ván cùng bạn online',3,250,150]];
+for(const[id,name,f,on]of EV)if(on(d))q.push([id+(id==='ny'&&d.getMonth()===11?d.getFullYear()+1:d.getFullYear()),'games',name+': chơi 3 ván',3,300,150,f]);return q}
+const Q=k=>(ME.q=ME.q||{})[k]=ME.q[k]||{};
+function claim(x){const[key,s,,goal,coin,xp,f]=x,o=Q(key);if(o['x'+s]||!host()&&num(o[s])<goal)return;o['x'+s]=1;ME.coin=num(ME.coin)+coin;ME.tot.rxp=num(ME.tot.rxp)+xp;if(f)ME.own['fr:'+f]=1}
+// ---- Thưởng cuối ván
+const BOT=[.3,.4,.5,.65,.8];let last;
+const base=window.credit;window.credit=(who,end,seat)=>{if(who!==ME)return base(who,end,seat);C();season();
+const xp0=xpOf(ME.tot),rp0=num(ME.tot.rp),got=base(who,end,seat),rank=end.rows.findIndex(r=>r.seat===seat)+1;if(!rank)return got;
+const n=end.rows.length,quit=end.quit===seat,win=end.rows[rank-1].place===1&&!quit&&!end.draw,others=P.filter((p,k)=>k!==seat),bots=others.filter(p=>p.ai>=0),online=others.filter(p=>p.ai<0&&(NET.guest||p.remote)).length;
+// người online = 1; người chung máy = 0.5; bot 0.3–0.8; mỗi bot thêm trừ 5%
+const mult=quit||end.mins<3?0:Math.max(.15,others.reduce((a,p)=>a+(p.ai>=0?BOT[p.ai]??.5:NET.guest||p.remote?1:.5),0)/(others.length||1)-.05*Math.max(0,bots.length-1));
+const gain=xpOf(ME.tot)-xp0,cut=Math.round(gain*(1-mult));ME.tot.cut=num(ME.tot.cut)+cut;
+const coin=Math.round((40+(win?60:(n-rank)*10))*mult);ME.coin+=coin;
+if(end.ranked){let d=quit?-15:end.draw?5:Math.round(30-45*(rank-1)/Math.max(1,n-1));if(d>0)d=Math.round(d*mult);ME.tot.rp=Math.max(0,rp0+d);if(host())season()}
+if(mult>0){const st=E.S.players[seat]?.st||{},r=end.rows[rank-1],inc={games:1,wins:win?1:0,house:num(r.built),hotel:num(r.hotel),rent:num(st.rentIn),friend:online?1:0};
+for(const key of new Set(quests().map(x=>x[0]))){const o=Q(key);for(const s in inc)o[s]=num(o[s])+inc[s]}}
+last={id:end.id,xp:gain-cut,coin,mult,bots:bots.length,rp:end.ranked?num(ME.tot.rp)-rp0:null};return got};
+const show=window.showEnd;window.showEnd=(end,got)=>{show(end,got);if(last?.id===end.id)$('#end').insertAdjacentHTML('afterbegin',`<p><b>+${last.xp} XP, +${last.coin} coin</b><br>Hệ số ${last.bots?'có '+last.bots+' bot':'PvP'}: ×${last.mult.toFixed(2)}<br>Rank: ${last.rp===null?'không đổi (đấu thường)':(last.rp>=0?'+':'')+last.rp+' RP, '+rankName(num(ME.tot.rp))}</p>`)};
+// ---- Giao diện
+let tab='do',pv={};const d=$('#wd');
+function draw(){C();season();if(host())quests().forEach(claim);saveMe();
+let h=`<p>🪙 <b>${ME.coin}</b>${host()?' (Chủ máy chủ)':''}</p>`+[['do','Tủ đồ'],['nv','Nhiệm vụ'],['rk','Rank'],['x','Đóng']].map(([k,t])=>`<button data-tab="${k}">${t}</button>`).join('');
+if(tab==='do'){const f=pv.fr??num(ME.frame);h+=`<p><span class="fr fr${f}" style="font-size:34px">😎</span> <span class="die"><u class="on"></u></span><span class="die roll"><u></u><u></u><u></u><u></u><u class="on"></u></span></p>`;
+for(const k in ITEMS)h+=`<h4>${ITEMS[k][0]}</h4>`+ITEMS[k][1].map((it,i)=>{const on=(k==='fr'?num(ME.frame):C()[k]||'')===it[0],u=it[2]||FREE;return`<button data-k="${k}" data-i="${i}">${on?'✓ ':''}${it[1]}${has(k,it)?'':u.l?' 🔒 Lv '+u.l:u.c?' 🔒 '+u.c+' coin':' 🔒 sự kiện'}</button>`}).join('');
+if(pv.k){const it=ITEMS[pv.k][1][pv.i];h+=`<p>Đang xem thử: <b>${it[1]}</b> ${has(pv.k,it)?'<button data-eq>Trang bị</button>':it[2].c?`<button data-buy ${ME.coin<it[2].c?'disabled':''}>Mua ${it[2].c} coin</button>`:'(chưa mở khoá)'}</p>`}}
+if(tab==='nv')h+=quests().map((x,i)=>{const o=Q(x[0]),p=host()?x[3]:Math.min(num(o[x[1]]),x[3]);return`<p>${x[2]} (${p}/${x[3]})<br>${x[4]} coin, ${x[5]} XP${x[6]?', khung sự kiện':''} <button data-q="${i}" ${o['x'+x[1]]||p<x[3]?'disabled':''}>${o['x'+x[1]]?'Đã nhận':'Nhận'}</button></p>`}).join('');
+if(tab==='rk'){const end=+new Date(SEASON.start+'T00:00')+(seasonNo()+1)*SEASON.days*864e5;h+=`<h3>${rankName(num(ME.tot.rp))}</h3><p>${num(ME.tot.rp)} RP. Mùa S${seasonNo()+1} còn ${Math.max(0,Math.ceil((end-now())/864e5))} ngày.</p><p>${TIER.map((t,i)=>t+' từ '+MIN[i]).join('<br>')}</p>`+ME.season.hist.map(s=>`<p>${esc(s.id)}: ${rankName(num(s.rp))}</p>`).join('')}
+d.innerHTML=h;const s=d.scrollTop;d.scrollTop=s}
+d.onclick=e=>{const t=e.target.closest('button');if(!t)return;const a=t.dataset,y=d.scrollTop;
+if(a.tab){if(a.tab==='x')return d.close();tab=a.tab;pv={}}
+if(a.k){const it=ITEMS[a.k][1][a.i];pv={k:a.k,i:a.i};if(a.k==='fr')pv.fr=it[0];look({...C(),[a.k]:it[0]})}
+if('eq'in a||'buy'in a){const k=pv.k,it=ITEMS[k][1][pv.i];if('buy'in a){if(has(k,it)||ME.coin<it[2].c)return;ME.coin-=it[2].c;ME.own[k+':'+it[0]]=1}if(has(k,it)){if(k==='fr')ME.frame=it[0];else{C()[k]=it[0];if(k==='t')pref('ctpTheme',it[0])}}pv={};saveMe();equipped()}
+if(a.q)claim(quests()[a.q]);draw();d.scrollTop=y};
+d.onclose=()=>{pv={};equipped()};$('#wdb').onclick=()=>{draw();d.showModal()};
+$('#th').onchange=e=>{C().t=e.target.value;pref('ctpTheme',C().t);saveMe();look(C())};
+for(const[id,name]of ITEMS.t[1].slice(3))$('#th').add(new Option(name,id));
+$('#th').addEventListener('pointerdown',()=>[...$('#th').options].forEach(o=>{o.disabled=!has('t',ITEMS.t[1].find(x=>x[0]===o.value))}));
+document.addEventListener('ctp-auth',()=>{C();season();if(host())quests().forEach(claim);saveMe();equipped()});
+C();season();saveMe();equipped();
 })();
 </script>
 </body></html>
