@@ -1040,7 +1040,6 @@ draw();window.lbFetch?.().then(()=>{if($('#found')===box)draw()}).catch(()=>{})}
 const totUI=t=>{const g=num(t.games),w=num(t.wins),d=num(t.draws);return`<p>Số ván: <b>${g}</b>. Thắng: <b>${w}</b>. Hòa: <b>${d}</b>. Thua: <b>${Math.max(0,g-w-d)}</b>. Tỷ lệ thắng: <b>${g?Math.round(w/g*100):0}%</b><br>Tài sản ròng cao nhất: <b>$${num(t.best)}</b>. Đã xây ${num(t.built)} nhà, ${num(t.hotel)} khách sạn. Rút ${num(t.co)} Cơ Hội, ${num(t.khi)} Khí Vận.</p>${radar(t)}`+lvUI(t)};
 function cardUI(c,extra=''){const d=$('#prof');d.innerHTML=`<h3>${face(c.av,c.name)} ${esc(c.name)}</h3><small>ID ${esc(c.id)}</small>${infoUI(c)}${totUI(c.tot)}<h4>Thành tựu</h4>${achUI(c.ach)}<h4>Lịch sử đấu</h4>${c.last.length?`<div class="wdl">${c.last.map(h=>sqUI(h.r)).join('')}</div><details><summary>Lịch sử đấu chi tiết</summary>${c.last.map(h=>`<div>${sqUI(h.r)} ${day(h.d)}: hạng ${num(h.rank)}/${num(h.n)}, $${num(h.net)}, ${esc(h.map)}</div>`).join('')}</details>`:'Chưa có ván nào.'}<p>${extra}<button data-go="friends">Quay lại</button><button data-go="x">Đóng</button></p>`;d.dataset.id=c.id;d.open||d.showModal();wire()}
 function profileUI(tab='me'){const d=$('#prof');d.dataset.tab=tab;let h=`<div class="tabs">${[['me','Hồ sơ'],['friends','Bạn bè'+(Object.keys(ME.reqs).length?' ('+Object.keys(ME.reqs).length+')':'')],['ach','Thành tựu'],['hist','Lịch sử']].map(([k,t])=>`<button data-go="${k}" class="${k===tab?'':'off'}">${t}</button>`).join('')}<button data-go="x">Đóng</button></div>`;
-if(tab==='me'&&ME.hist.length)h+=`<div class="wdl">${ME.hist.slice(0,10).map((x,k)=>sqUI(resOf(x),k)).join('')}</div>`;
 if(tab==='me')h+=`<div class="pname"><b id="pshow">${esc((DRAFT||ME).name)}</b><button type="button" data-go="rename" aria-label="Sửa tên">✏️</button><input id="pname" maxlength="16" value="${esc((DRAFT||ME).name)}" aria-label="Tên" hidden></div><div class="pbox"><span id="pface">${face((DRAFT||ME).av,(DRAFT||ME).name)}</span><div class="fpick">${FP.map(([t,o],i)=>`<label>${t}<select data-f="${i}">${o.map((v,k)=>`<option value="${k}" ${+faceCode((DRAFT||ME).av,(DRAFT||ME).name)[i+1]===k?'selected':''}>${v}</option>`).join('')}</select></label>`).join('')}</div><button type="button" data-go="save">💾 Lưu</button></div>${fields(ME,'me')}<p>ID kết bạn: <b>${esc(ME.id)}</b></p>${totUI(ME.tot)}<small>Hồ sơ lưu trên trình duyệt của máy này. Xóa dữ liệu trình duyệt là mất.</small>${Object.keys(LOC).length?'<h4>Chơi chung máy</h4>'+Object.values(LOC).map(l=>`<div>${esc(l.name)}: ${num(l.tot.wins)}/${num(l.tot.games)} ván thắng <button data-go="loc" data-id="${esc(l.id)}">Xem</button><button data-go="edit" data-id="${esc(l.id)}">Sửa</button></div>`).join(''):''}`;
 if(tab==='friends')h+=`<div class="row"><input id="fid" maxlength="24" placeholder="Mã 8 số hoặc tên" style="width:180px"><button data-go="find">🔍 Tìm</button><button data-go="cpid">📋 Chép mã của tôi</button></div><p id="onl">${netText()}</p><div id="found"></div><p id="fmsg" aria-live="polite">Mã của bạn: ${esc(ME.id)}. Cả hai cần đang mở game.</p>${Object.values(ME.reqs).map(c=>`<div>${face(c.av,c.name)} ${esc(c.name)} muốn kết bạn <button data-go="yes" data-id="${esc(c.id)}">Đồng ý</button><button data-go="no" data-id="${esc(c.id)}">Bỏ qua</button></div>`).join('')}<h4>Bạn bè (${Object.keys(ME.friends).length})</h4>${Object.values(ME.friends).map(c=>`<div class="frow"><span class="who"><i class="dot ${isOn(c.id)?'on':''}" data-dot="${esc(c.id)}"></i>${face(c.av,c.name)} ${esc(c.name)}<small style="display:block">Tỷ lệ thắng: ${c.tot?.games?Math.round(num(c.tot.wins)/c.tot.games*100):0}%</small><small style="display:block">Level ${lvInfo(c.tot).lv}, chuỗi thắng ${num(c.tot?.streak)}</small></span><button data-go="invite" data-id="${esc(c.id)}">Mời chơi</button><button data-go="view" data-id="${esc(c.id)}">Xem hồ sơ</button><button class="del" data-go="del" data-id="${esc(c.id)}">Xóa bạn</button></div>`).join('')||'Chưa có bạn nào.'}`;
 if(tab==='ach')h+=`<p>${ME.ach.length}/${ACH.length} thành tựu</p>`+achUI(ME.ach);
@@ -1174,7 +1173,7 @@ function fromGuest(c,d){if(!d||typeof d!=='object')return;const now=Date.now();c
 if(d.t==='join'){if(c.seat!==undefined||typeof d.token!=='string'||d.token.length<8||d.token.length>60)return;const card=safeCard(d.card),reject=msg=>{c.send({t:'err',msg});setTimeout(()=>c.close(),500)};
 if(E.S){const k=P.findIndex(p=>p.remote&&p.token===d.token);if(k<0||E.S.end)return reject('Ván đang chơi, không còn chỗ cho bạn.');const old=NET.conns[k];NET.conns[k]=c;c.seat=k;old?.close();Object.assign(P[k],{ai:-1,card,away:false});unpause();E.S.msg=`${P[k].name} đã vào lại`;E.S.log.unshift(E.S.msg);draw();return send()}
 for(const j of[1,2,3])if(!NET.conns[j])delete NET.lobby[j];
-let k=[1,2,3].find(k=>NET.lobby[k]?.token===d.token)??[1,2,3].find(k=>!NET.lobby[k]&&$('#a'+k).value==='-2')??[1,2,3].find(k=>!NET.lobby[k]);if(!k)return reject('Phòng đã đủ người.');const old=NET.conns[k];NET.conns[k]=c;c.seat=k;old?.close();
+let k=[1,2,3].find(k=>NET.lobby[k]?.token===d.token)??(mode==='ranked'?[1,2,3].find(k=>!NET.lobby[k]&&$('#a'+k).value!=='-2'&&$('#a'+k).value!=='-1'):undefined)??[1,2,3].find(k=>!NET.lobby[k]&&$('#a'+k).value==='-2')??[1,2,3].find(k=>!NET.lobby[k]);if(!k)return reject('Phòng đã đủ người.');const old=NET.conns[k];NET.conns[k]=c;c.seat=k;old?.close();
 NET.lobby[k]={token:d.token,card};if(TK.includes(d.tk)&&![0,1,2,3].some(j=>j!==k&&$('#a'+j).value!=='-2'&&$('#k'+j).value===d.tk))$('#k'+k).value=d.tk;$('#a'+k).value='-1';$('#n'+k).value=txt(String(d.name??'').slice(0,16))||'Bạn '+k;say(`Mã phòng: ${NET.code}. Đã vào: ${NET.conns.filter(c=>c?.open).length} người.`);roomUI();invite.run=(invite.run||0)+1;beep(700,2);const who=`✅ <b>${esc($('#n'+k).value)}</b> đã vào phòng ${NET.code}.`;toast($('#n'+k).value+' đã vào phòng');if($('#invbox')?.open)box(who);return}
 const k=c.seat;if(k===undefined||NET.conns[k]!==c)return;
 if(d.t==='ready'){if(!E.S&&NET.lobby[k]){NET.lobby[k].ready=true;roomUI();if(NET.hostReady)$('#go').click()}return}if(!E.S)return;
@@ -1285,7 +1284,7 @@ let mode='classic';
 // mỗi chế độ chỉ hiện các hàng cần dùng: máy đấu 1+1, đối kháng 2 người, online chờ bạn
 const MODES={classic:['🎲','Đấu thường'],ranked:['🏅','Đấu xếp hạng'],quick:['⚡','Chơi nhanh'],vs:['⚔️','Đối kháng'],online:['🌐','Bạn bè online']};
 function intro(m){const[i,t]=MODES[m]||MODES.classic,el=document.createElement('div');el.className='intro';el.setAttribute('aria-hidden','true');el.innerHTML=`<span>${i}</span><b>${t}</b><i></i>`;(document.querySelector('#setup[open]')||document.body).append(el);setTimeout(()=>el.remove(),1500)}
-function applyMode(m){mode=m;$('#setup h3').innerHTML=`<span class="mi">${MODES[m][0]}</span> ${MODES[m][1]}: người chơi`;const types={vs:['-1','-1'],online:['-1','-2']}[m]||['-1','3'];
+function applyMode(m){mode=m;setTimeout(friendsUI);$('#setup h3').innerHTML=`<span class="mi">${MODES[m][0]}</span> ${MODES[m][1]}: người chơi`;const types={vs:['-1','-1'],online:['-1','-2']}[m]||['-1','3'];
 [0,1,2,3].forEach(k=>{$('#a'+k).value=types[k]||'-2';syncName(k)});$('#rQuick').checked=m==='quick';G.fast=pref('ctpFast')?pref('ctpFast')==='1':m==='quick';$('#tm2').value=m==='quick'?'-1':'0';$('#cus').value=45;$('#rRounds').value=0;if(NET.code&&!NET.guest)for(const k of[1,2,3])if(NET.lobby[k]){$('#a'+k).value='-1';$('#n'+k).value=NET.lobby[k].card?.name||'Bạn '+k}preview();roomUI()}
 function sendLobby(){if(!NET.code||NET.guest||E.S)return;const rows=[0,1,2,3].filter(k=>$('#a'+k).value!=='-2').map(k=>({k,id:k?NET.lobby[k]?.card?.id:ME.id,name:$('#n'+k).value,ready:k?!!NET.lobby[k]?.ready:!!NET.hostReady,type:$('#a'+k).value,color:$('#m'+k).value,tk:$('#k'+k).value}));
 NET.conns.forEach((c,k)=>{if(c?.open)c.send({t:'lobby',rows,map:$('#map').value,ranked:mode==='ranked',quick:$('#rQuick').checked,you:k})})}
@@ -1376,8 +1375,8 @@ const push = () => (lbQueue(), api && user && ready)
   : Promise.resolve();
 
 // ===== BẢNG XẾP HẠNG =====
-let fb = null, lbTimer, lbSig = '', lbTab = 'all', lbKey = 'wins', lbSeq = 0, lbRows = [];
-const LB_KEYS = {wins:'Số trận thắng', stars:'Sao thành tựu', bestNetWorth:'Tài sản cao nhất', level:'Level', rankPoints:'Điểm xếp hạng'};
+let fb = null, lbTimer, lbSig = '', lbTab = 'all', lbKey = 'overview', lbSeq = 0, lbRows = [];
+const LB_KEYS = {overview:'Tổng quan', winRate:'Tỷ lệ thắng', winStreak:'Chuỗi thắng', wins:'Số trận thắng', stars:'Sao thành tựu', bestNetWorth:'Tài sản cao nhất', level:'Level', rankPoints:'Điểm xếp hạng'};
 const lbData = () => ({name: String(ME.name || 'Người chơi').slice(0,24), avatar: String(ME.av || '🙂').slice(0,10) + (ME.frame ? '|' + num(ME.frame) : ''),
   wins: num(ME.tot.wins), games: num(ME.tot.games), stars: ME.ach.length, bestNetWorth: num(ME.tot.best),
   level: lvInfo(ME.tot).lv, winStreak: num(ME.tot.streak), bestStreak: num(ME.tot.bestStreak), rankPoints: num(ME.tot.rp)});
@@ -1430,7 +1429,11 @@ for (const id of ['home', 'prof']) {
 
 const pct = r => r.games ? Math.round(r.wins / r.games * 100) + '%' : '0%';
 const lbFace = r => { const [a, f] = String(r.avatar || '').split('|'); return `<span class="fr fr${num(f)}">${face(AV.includes(a) || /^f\d{7}(\d\d)?$/.test(a) ? a : AV[0], r.name)}</span>`; };
-const line = (r, rank) => `<button class="ln ${rank >= 1 && rank <= 3 ? 'p' + rank : ''}" data-view="${esc(r.uid)}"><span class="nm">${['🥇','🥈','🥉'][rank-1] || '#' + rank} ${lbFace(r)} ${esc(r.name)}</span>${window.rankTag ? rankTag(r) : ''}<small>🔥 Chuỗi ${num(r.winStreak)}, kỷ lục ${num(r.bestStreak)}${lbKey === 'rankPoints' ? ', 🏅 ' + num(r.rankPoints) + ' điểm' : ''}</small><span class="st">${[['🏆 Thắng', num(r.wins)], ['⭐ Sao', num(r.stars)], ['📈 Tỷ lệ', pct(r)], ['💰 Tài sản', '$' + num(r.bestNetWorth)], ['🎖️ Level', num(r.level) || 1]].map(([k, v]) => `<span><i>${k}</i><b>${v}</b></span>`).join('')}</span></button>`;
+const lineAll = (r, rank) => `<button class="ln ${rank >= 1 && rank <= 3 ? 'p' + rank : ''}" data-view="${esc(r.uid)}"><span class="nm">${['🥇','🥈','🥉'][rank-1] || '#' + rank} ${lbFace(r)} ${esc(r.name)}</span>${window.rankTag ? rankTag(r) : ''}<small>🔥 Chuỗi ${num(r.winStreak)}, kỷ lục ${num(r.bestStreak)}${lbKey === 'rankPoints' ? ', 🏅 ' + num(r.rankPoints) + ' điểm' : ''}</small><span class="st">${[['🏆 Thắng', num(r.wins)], ['⭐ Sao', num(r.stars)], ['📈 Tỷ lệ', pct(r)], ['💰 Tài sản', '$' + num(r.bestNetWorth)], ['🎖️ Level', num(r.level) || 1]].map(([k, v]) => `<span><i>${k}</i><b>${v}</b></span>`).join('')}</span></button>`;
+
+const line = (r, rank) => lbKey === 'overview' ? lineAll(r, rank) : `<button class="ln ${rank >= 1 && rank <= 3 ? 'p' + rank : ''}" data-view="${esc(r.uid)}"><span class="nm">${['🥇','🥈','🥉'][rank-1] || '#' + rank} ${lbFace(r)} ${esc(r.name)}</span>${window.rankTag ? rankTag(r) : ''}<small>${lbOne(r)[0]}: <b>${lbOne(r)[1]}</b></small></button>`;
+const lbVal = (r,k) => k === 'winRate' ? (num(r.games) ? num(r.wins)/num(r.games) : 0) : num(r[k === 'overview' ? 'wins' : k]);
+const lbOne = r => ({wins:['🏆 Thắng',num(r.wins)], stars:['⭐ Sao',num(r.stars)], bestNetWorth:['💰 Tài sản','$'+num(r.bestNetWorth)], level:['🎖️ Level',num(r.level)], rankPoints:['🏅 Điểm hạng',num(r.rankPoints)], winRate:['📈 Tỷ lệ thắng',pct(r)], winStreak:['🔥 Chuỗi thắng',num(r.winStreak)]})[lbKey];
 
 window.lbFetch = async () => {
   if (!fb || window.lbCache) return;
@@ -1464,17 +1467,18 @@ async function lbLoad(msg = '') {
     const {F, db} = fb, col = F.collection(db, 'leaderboards');
     const map = s => s.docs.map(d => ({...d.data(), uid: d.id}));
     let rows = [], friends = [];
-    if (lbTab === 'all') rows = map(await F.getDocsFromServer(F.query(col, F.orderBy(lbKey, 'desc'), F.limit(50))));
+    if (lbTab === 'all') rows = map(await F.getDocsFromServer(F.query(col, F.orderBy(lbKey === 'overview' || lbKey === 'winRate' ? 'wins' : lbKey, 'desc'), F.limit(lbKey === 'winRate' ? 200 : 50))));
+    if (lbKey === 'winRate') rows.sort((a, b) => lbVal(b,lbKey) - lbVal(a,lbKey) || num(b.wins) - num(a.wins));
     else if (user) {
       friends = await lbFriends();
       const ids = [...new Set([user.uid, ...friends])];
       for (let i = 0; i < ids.length; i += 30)
         rows.push(...map(await F.getDocsFromServer(F.query(col, F.where(F.documentId(), 'in', ids.slice(i, i + 30))))));
-      rows.sort((a, b) => num(b[lbKey]) - num(a[lbKey]));
+      rows.sort((a, b) => lbVal(b,lbKey) - lbVal(a,lbKey));
     }
     if (seq !== lbSeq) return;
     if (lbTab === 'friends' && user) { // luôn có mình, dùng số liệu mới nhất
-      rows = rows.filter(r => r.uid !== user.uid).concat({...lbData(), uid: user.uid}).sort((a, b) => num(b[lbKey]) - num(a[lbKey]));
+      rows = rows.filter(r => r.uid !== user.uid).concat({...lbData(), uid: user.uid}).sort((a, b) => lbVal(b,lbKey) - lbVal(a,lbKey));
     }
     lbRows = rows; window.lbCache = rows;
 
@@ -1490,7 +1494,7 @@ async function lbLoad(msg = '') {
     if (!user) return;
     const me = {...lbData(), uid: user.uid};
     let rank = rows.findIndex(r => r.uid === user.uid) + 1;
-    if (!rank && lbTab === 'all') rank = (await F.getCountFromServer(F.query(col, F.where(lbKey, '>', me[lbKey])))).data().count + 1;
+    if (!rank && lbTab === 'all' && lbKey !== 'winRate') rank = (await F.getCountFromServer(F.query(col, F.where(lbKey === 'overview' ? 'wins' : lbKey, '>', lbVal(me,lbKey))))).data().count + 1;
     if (seq === lbSeq) foot.innerHTML = '<small>Hạng của tôi</small>' + line(me, rank || '…');
   } catch (e) {
     console.warn('BXH', e);
@@ -1774,7 +1778,7 @@ const rankName=rp=>{const i=tierOf(rp),n=starsOf(rp);return TIER[i]+' '+(i<7?sub
 const isAdmin=uid=>OWNER_CONFIG.HOST_UIDS.includes(uid);
 window.rankTag=r=>`<small>${rankName(num(r.rankPoints))}${isAdmin(r.uid)?' • Admin':''}</small>`;
 const seasonNo=()=>Math.max(0,Math.floor((now()-new Date(SEASON.start+'T00:00'))/864e5/SEASON.days));
-function season(){const n=seasonNo(),s=ME.season;if(!s)ME.season={n,hist:[]};else if(n>s.n&&window.CTP_USER!==undefined){if(num(ME.tot.rp))ME.coin=num(ME.coin)+REW[tierOf(num(ME.tot.rp))];s.hist.unshift({id:'S'+(s.n+1),rp:num(ME.tot.rp)});s.hist.length=Math.min(s.hist.length,12);if(!host())ME.tot.rp=Math.floor(num(ME.tot.rp)*Math.pow(.6,n-s.n));s.n=n}if(host()){ME.tot.rp=Math.max(3625,num(ME.tot.rp));ME.coin=999999}ME.peak=Math.max(num(ME.peak),num(ME.tot.rp))}
+function season(){const n=seasonNo(),s=ME.season;if(!s)ME.season={n,hist:[]};else if(n>s.n&&window.CTP_USER!==undefined){if(num(ME.tot.rp))ME.coin=num(ME.coin)+REW[tierOf(num(ME.tot.rp))];s.hist.unshift({id:'S'+(s.n+1),rp:num(ME.tot.rp)});s.hist.length=Math.min(s.hist.length,12);if(!host())ME.tot.rp=Math.floor(num(ME.tot.rp)*Math.pow(.6,n-s.n));s.n=n}if(host()&&xpOf(ME.tot)<505000)ME.tot.rxp=num(ME.tot.rxp)+505000-xpOf(ME.tot);if(host()){ME.tot.rp=Math.max(3625,num(ME.tot.rp));ME.coin=999999}ME.peak=Math.max(num(ME.peak),num(ME.tot.rp))}
 // ---- Nhiệm vụ: [khoá, tên, mục tiêu, coin, xp, khung]
 function quests(){const d=now(),day=ymd(d),w=Math.floor((d/864e5+3)/7),q=[['d'+day,'games','Hôm nay: chơi 2 ván',2,60,40],['d'+day,'wins','Hôm nay: thắng 1 ván',1,80,50],
 ['w'+w,'house','Tuần: xây 10 nhà',10,200,120],['w'+w,'hotel','Tuần: xây 2 khách sạn',2,200,120],['w'+w,'rent','Tuần: thu $3000 tiền thuê',3000,220,120],['w'+w,'friend','Tuần: 3 ván cùng bạn online',3,250,150]];
@@ -1782,6 +1786,10 @@ const mo='m'+day.slice(0,7),se='s'+seasonNo();
 q.push(['d'+day,'house','Hôm nay: xây 3 nhà',3,70,40],['d'+day,'friend','Hôm nay: 1 ván cùng bạn online',1,80,50],
 [mo,'games','Tháng: chơi 30 ván',30,600,400],[mo,'wins','Tháng: thắng 10 ván',10,800,500],
 [se,'games','Mùa giải: chơi 60 ván',60,1200,800],[se,'wins','Mùa giải: thắng 25 ván',25,2000,1200]);
+q.push(['d'+day,'rent','Hôm nay: thu $500 tiền thuê',500,70,40],['d'+day,'hotel','Hôm nay: xây 1 khách sạn',1,90,60],
+['w'+w,'games','Tuần: chơi 10 ván',10,200,120],['w'+w,'wins','Tuần: thắng 4 ván',4,250,150],
+[mo,'house','Tháng: xây 50 nhà',50,600,400],[mo,'friend','Tháng: 10 ván cùng bạn online',10,700,450],
+[se,'hotel','Mùa giải: xây 20 khách sạn',20,1200,800],[se,'rent','Mùa giải: thu $30000 tiền thuê',30000,1500,1000]);
 for(const[id,name,f,on]of EV)if(on(d))q.push([id+(id==='ny'&&d.getMonth()===11?d.getFullYear()+1:d.getFullYear()),'games',name+': chơi 3 ván',3,300,150,f]);return q}
 const Q=k=>(ME.q=ME.q||{})[k]=ME.q[k]||{};
 function claim(x){const[key,s,,goal,coin,xp,f]=x,o=Q(key);if(o['x'+s]||!host()&&num(o[s])<goal)return;o['x'+s]=1;ME.coin=num(ME.coin)+coin;ME.tot.rxp=num(ME.tot.rxp)+xp;if(f)ME.own['fr:'+f]=1}
@@ -1850,4 +1858,6 @@ document.addEventListener('ctp-auth',()=>{if(hub.open)drawHub()});
 C();season();saveMe();equipped();
 })();
 </script>
+<style>body #mid #mbot .seat{font-size:.95em!important;padding:8px 3px!important;min-height:92px;gap:3px}
+body #mid #mbot .seat .face{font-size:30px}body #mid #mbot .seat .face svg{width:44px;height:44px}</style>
 </body></html>
