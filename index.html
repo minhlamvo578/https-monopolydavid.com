@@ -789,7 +789,7 @@ return h}
 const BT={build:'Xây',sell:'Bán 1 cấp',sellGroup:'Bán cả cụm',mortgage:'Cầm cố',lift:'Chuộc'};
 const actions=(i,k)=>Object.keys(BT).filter(a=>a==='lift'?E.S.sq[i].m:a==='mortgage'?!E.S.sq[i].m:Engine.BOARD[i].t==='street').map(a=>{const why=E.CHECK[a](k,i);return`<button data-a="${a}" data-i="${i}" class="${why?'no':''}" title="${why}">${BT[a]}</button>`}).join('');
 function deed(i){if(!E.S)return;sel=i;const d=$('#deed'),o=E.S.sq[i].o,own=isLocal(o)&&E.canManage(o);
-d.dataset.i=i;d.innerHTML=deedBody(i)+(own?`<div>${actions(i,o)}</div>`:'')+'<p><button data-x>Đóng</button></p>';if(!d.open)d.showModal();d.scrollTop=0;cells()}
+d.dataset.i=i;const x='<button data-x>Đóng</button>',acts=own?actions(i,o):'',m=acts.search(/<button data-a="(mortgage|lift)"/);d.innerHTML=deedBody(i)+(m<0?(acts?`<div>${acts}</div>`:'')+`<p>${x}</p>`:`<div>${acts.slice(0,m)}${x}${acts.slice(m)}</div>`);if(!d.open)d.showModal();d.scrollTop=0;cells()}
 function manager(){const d=$('#mgr'),l=locals();if(!l.length||E.S.end){d.open&&d.close();return}if(!l.includes(mgrSeat))mgrSeat=actingSeat();const k=mgrSeat,list=E.owned(k);
 d.innerHTML=(l.length>1?`<select id="ms">${l.map(j=>`<option value="${j}" ${j===k?'selected':''}>${esc(P[j].name)}</option>`).join('')}</select>`:'')+`<h3>Tài sản của ${esc(P[k].name)}: $${P[k].cash}</h3><small>Ngân hàng còn ${32-E.houses()}/32 nhà, ${12-E.hotels()}/12 khách sạn</small>`+(list.map(i=>{const b=Engine.BOARD[i],x=E.S.sq[i];return`<div class="mrow" style="border-color:${band(b)}"><span data-d="${i}">${icon(b)} ${esc(nameOf(i))} ${x.m?'<em>cầm cố</em>':pips(x.h)}</span><span>${actions(i,k)}</span></div>`}).join('')||'<p>Chưa có đất nào.</p>')+'<p><button data-x>Đóng</button></p>';if($('#ms'))$('#ms').onchange=()=>{mgrSeat=+$('#ms').value;manager()};if(!d.open)d.showModal()}
 for(const id of['#deed','#mgr'])$(id).onclick=e=>{const t=e.target.closest('button,[data-d]');if(!t)return;const{a,i,d}=t.dataset;if('x'in t.dataset)return $(id).close();if(d!==undefined)return deed(+d);if(a){const k=id==='#mgr'?mgrSeat:E.S.sq[+i].o,why=E.CHECK[a](k,+i);if(why)toast(why);else if(!/^(sell|sellGroup|mortgage)$/.test(a)||sure(t,'Chắc chắn?'))manage(a,+i,k)}};
@@ -1348,7 +1348,7 @@ chips();preview();goOnline();draw();openHome();$('#back').onclick=leaveRoom;$('#
 wake();{const miss=[!window.THREE&&'đồ họa 3D (dùng biểu tượng thay thế)',!window.Peer&&'chơi online'].filter(Boolean);if(miss.length)setTimeout(()=>toast('Không tải được: '+miss.join(', ')),500)}
 try{const c=sessionStorage.getItem('ctpJoin');if(c){sessionStorage.removeItem('ctpJoin');openSetup();$('#code').value=c;join()}else if(pref('ctpIn')){openSetup();$('#code').value=pref('ctpIn');join()}else if(readSave())resume()}catch(e){}
 $('#boot')?.remove();
-$('#loginGate').oncancel=e=>e.preventDefault();$('#loginGate').showModal();
+$('#loginGate').oncancel=e=>e.preventDefault();let entered;try{entered=sessionStorage.getItem('ctpEntered')}catch(e){}if(!entered)$('#loginGate').showModal();
 function sideInfo(){const e=$('#info');if(!e||!E.S||!document.body.classList.contains('fs'))return;const pr=myPrompt();let h='';
 if(pr?.kind==='buy'){const i=pr.data.i,b=Engine.BOARD[i],R=Engine.RENT[i];
 const rows=b.t==='street'?['Đất trống','1 nhà','2 nhà','3 nhà','4 nhà','Khách sạn'].map((t,k)=>[t,'$'+R[k]]):b.t==='station'?[1,2,3,4].map(n=>['Có '+n+' bến','$'+(25<<(n-1))]):[['1 công ty','4 × xúc xắc'],['2 công ty','10 × xúc xắc']];
@@ -1432,6 +1432,8 @@ const lbFace = r => { const [a, f] = String(r.avatar || '').split('|'); return `
 const lineAll = (r, rank) => `<button class="ln ${rank >= 1 && rank <= 3 ? 'p' + rank : ''}" data-view="${esc(r.uid)}"><span class="nm">${['🥇','🥈','🥉'][rank-1] || '#' + rank} ${lbFace(r)} ${esc(r.name)}</span>${window.rankTag ? rankTag(r) : ''}<small>🔥 Chuỗi ${num(r.winStreak)}, kỷ lục ${num(r.bestStreak)}${lbKey === 'rankPoints' ? ', 🏅 ' + num(r.rankPoints) + ' điểm' : ''}</small><span class="st">${[['🏆 Thắng', num(r.wins)], ['⭐ Sao', num(r.stars)], ['📈 Tỷ lệ', pct(r)], ['💰 Tài sản', '$' + num(r.bestNetWorth)], ['🎖️ Level', num(r.level) || 1]].map(([k, v]) => `<span><i>${k}</i><b>${v}</b></span>`).join('')}</span></button>`;
 
 const line = (r, rank) => lbKey === 'overview' ? lineAll(r, rank) : `<button class="ln ${rank >= 1 && rank <= 3 ? 'p' + rank : ''}" data-view="${esc(r.uid)}"><span class="nm">${['🥇','🥈','🥉'][rank-1] || '#' + rank} ${lbFace(r)} ${esc(r.name)}</span>${window.rankTag ? rankTag(r) : ''}<small>${lbOne(r)[0]}: <b>${lbOne(r)[1]}</b></small></button>`;
+const lbSame = r => String(r.name||'').trim().toLowerCase() + '|' + String(r.avatar||'').split('|')[0];
+const lbUniq = rows => rows.filter((r,i) => { const g = rows.filter(x => lbSame(x) === lbSame(r)); return r === (g.find(x => x.uid === user?.uid) || g[0]); });
 const lbVal = (r,k) => k === 'winRate' ? (num(r.games) ? num(r.wins)/num(r.games) : 0) : num(r[k === 'overview' ? 'wins' : k]);
 const lbOne = r => ({wins:['🏆 Thắng',num(r.wins)], stars:['⭐ Sao',num(r.stars)], bestNetWorth:['💰 Tài sản','$'+num(r.bestNetWorth)], level:['🎖️ Level',num(r.level)], rankPoints:['🏅 Điểm hạng',num(r.rankPoints)], winRate:['📈 Tỷ lệ thắng',pct(r)], winStreak:['🔥 Chuỗi thắng',num(r.winStreak)]})[lbKey];
 
@@ -1480,6 +1482,7 @@ async function lbLoad(msg = '') {
     if (lbTab === 'friends' && user) { // luôn có mình, dùng số liệu mới nhất
       rows = rows.filter(r => r.uid !== user.uid).concat({...lbData(), uid: user.uid}).sort((a, b) => lbVal(b,lbKey) - lbVal(a,lbKey));
     }
+    rows = lbUniq(rows);
     lbRows = rows; window.lbCache = rows;
 
     let html = '';
@@ -1528,7 +1531,13 @@ lb.addEventListener('click', async e => {
     const id = (t.dataset.add || t.dataset.remove || lbQ('#lbFid')?.value || '').trim();
     if (!/^[A-Za-z0-9]{20,128}$/.test(id) || id === user.uid) return say('Mã ID không hợp lệ.');
     const {F, db} = fb;
-    if (adding && !(await F.getDocFromServer(F.doc(db, 'leaderboards', id))).exists()) return say('Không tìm thấy người chơi này.');
+    if (adding) {
+      const got = await F.getDocFromServer(F.doc(db, 'leaderboards', id));
+      if (!got.exists()) return say('Không tìm thấy người chơi này.');
+      const key = lbSame(got.data());
+      if (key === lbSame(lbData())) return say('Đây là tài khoản trùng của bạn.');
+      for (const f of await lbFriends()) if (f === id || lbSame((await F.getDocFromServer(F.doc(db, 'leaderboards', f))).data() || {}) === key) return say('Người này đã là bạn bè.');
+    }
     await F.setDoc(F.doc(db, 'players', user.uid), {friends: (adding ? F.arrayUnion : F.arrayRemove)(id)}, {merge: true});
     lbLoad(adding ? 'Đã thêm bạn.' : 'Đã xóa bạn.');
   } catch (err) { console.warn('BXH', err); say('Chưa thực hiện được, kiểm tra mạng rồi thử lại.'); }
@@ -1616,6 +1625,7 @@ if (firebaseConfig.apiKey) try {
       loginStatus.textContent = 'Bạn cần đăng nhập Google trước khi vào trò chơi.';
       return;
     }
+    try{sessionStorage.setItem('ctpEntered','1')}catch(e){}
     gate?.close();
   });
   loginButton?.addEventListener('click', async () => {
@@ -1628,7 +1638,9 @@ if (firebaseConfig.apiKey) try {
   A.onAuthStateChanged(auth, async u => {
     user = u; window.CTP_USER = u; document.dispatchEvent(new Event('ctp-auth'));
     ready = false;
-    if (gate && !gate.open) gate.showModal();
+    if (!u) try{sessionStorage.removeItem('ctpEntered')}catch(e){}
+    let entered; try{entered=sessionStorage.getItem('ctpEntered')}catch(e){}
+    if (gate && !gate.open && !entered) gate.showModal();
     if (u) {
       if (loginButton) loginButton.hidden = true;
       if (enterButton) enterButton.hidden = false;
@@ -1860,4 +1872,11 @@ C();season();saveMe();equipped();
 </script>
 <style>body #mid #mbot .seat{font-size:.95em!important;padding:8px 3px!important;min-height:92px;gap:3px}
 body #mid #mbot .seat .face{font-size:30px}body #mid #mbot .seat .face svg{width:44px;height:44px}</style>
+<style>#cpop{display:none!important}
+body #mid #mbot{grid-auto-columns:clamp(68px,21vmin,96px)!important;justify-content:space-evenly!important}
+body #mid #mbot .seat{aspect-ratio:1!important;width:100%!important;height:auto!important;min-height:0!important;padding:3px!important;border-radius:14px!important;font-size:.8em!important;overflow:hidden}
+body #mid #mbot .seat .face{font-size:28px;line-height:1}body #mid #mbot .seat .face svg{width:clamp(30px,10vmin,46px);height:clamp(30px,10vmin,46px)}
+body #mid #mbot .pile{display:none}
+#rankHub section h2{text-transform:uppercase;font-size:32px!important;color:#fff!important}
+#rankHub section p:not(.adm):not(.stars),#rankHub section p b{color:#fff!important}</style>
 </body></html>
