@@ -1364,7 +1364,7 @@ const push = () => (lbQueue(), api && user && ready)
 // ===== BẢNG XẾP HẠNG =====
 let fb = null, lbTimer, lbSig = '', lbTab = 'all', lbKey = 'wins', lbSeq = 0, lbRows = [];
 const LB_KEYS = {wins:'Số trận thắng', stars:'Sao thành tựu', bestNetWorth:'Tài sản cao nhất', level:'Level', rankPoints:'Điểm xếp hạng'};
-const lbData = () => ({name: String(ME.name || 'Người chơi').slice(0,24), avatar: String(ME.av || '🙂').slice(0,8),
+const lbData = () => ({name: String(ME.name || 'Người chơi').slice(0,24), avatar: String(ME.av || '🙂').slice(0,12),
   wins: num(ME.tot.wins), games: num(ME.tot.games), stars: ME.ach.length, bestNetWorth: num(ME.tot.best),
   level: lvInfo(ME.tot).lv, winStreak: num(ME.tot.streak), bestStreak: num(ME.tot.bestStreak), rankPoints: num(ME.tot.rp)});
 
@@ -1393,7 +1393,7 @@ document.head.insertAdjacentHTML('beforeend', `<style>
 #lb .st{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:2px;text-align:center;margin-top:4px}
 #lb .st b{display:block;font-size:13px;white-space:nowrap}#lb .st i{font-style:normal;font-size:10px;display:block}
 #lb .p1,#lb .p2,#lb .p3{color:#241800;background:#ffd54a}#lb .p2{background:#d5dbe3}#lb .p3{background:#e0a06a}
-#lbMe .ln{margin:0}
+#lbMe .ln{margin:0}#lbMe>small{color:#fff;font-weight:800}
 #lb .sk{height:38px;border-radius:10px;background:#fff2;margin-bottom:6px;animation:lbp 1s infinite alternate}@keyframes lbp{to{opacity:.35}}
 #lbOpen{background:#ffd54a!important;color:#241800!important;font-weight:800}
 </style>`);
@@ -1415,7 +1415,8 @@ for (const id of ['home', 'prof']) {
 }
 
 const pct = r => r.games ? Math.round(r.wins / r.games * 100) + '%' : '0%';
-const line = (r, rank) => `<button class="ln ${rank >= 1 && rank <= 3 ? 'p' + rank : ''}" data-view="${esc(r.uid)}"><span class="nm">${['🥇','🥈','🥉'][rank-1] || '#' + rank} ${esc(r.avatar)} ${esc(r.name)}</span><small>🔥 Chuỗi ${num(r.winStreak)}, kỷ lục ${num(r.bestStreak)}${lbKey === 'rankPoints' ? ', 🏅 ' + num(r.rankPoints) + ' điểm' : ''}</small><span class="st">${[['🏆 Thắng', num(r.wins)], ['⭐ Sao', num(r.stars)], ['📈 Tỷ lệ', pct(r)], ['💰 Tài sản', '$' + num(r.bestNetWorth)], ['🎖️ Level', num(r.level) || 1]].map(([k, v]) => `<span><i>${k}</i><b>${v}</b></span>`).join('')}</span></button>`;
+const lbFace = r => face(AV.includes(r.avatar) || /^f\d{7}(\d\d)?$/.test(r.avatar) ? r.avatar : AV[0], r.name);
+const line = (r, rank) => `<button class="ln ${rank >= 1 && rank <= 3 ? 'p' + rank : ''}" data-view="${esc(r.uid)}"><span class="nm">${['🥇','🥈','🥉'][rank-1] || '#' + rank} ${lbFace(r)} ${esc(r.name)}</span><small>🔥 Chuỗi ${num(r.winStreak)}, kỷ lục ${num(r.bestStreak)}${lbKey === 'rankPoints' ? ', 🏅 ' + num(r.rankPoints) + ' điểm' : ''}</small><span class="st">${[['🏆 Thắng', num(r.wins)], ['⭐ Sao', num(r.stars)], ['📈 Tỷ lệ', pct(r)], ['💰 Tài sản', '$' + num(r.bestNetWorth)], ['🎖️ Level', num(r.level) || 1]].map(([k, v]) => `<span><i>${k}</i><b>${v}</b></span>`).join('')}</span></button>`;
 
 window.lbFetch = async () => {
   if (!fb || window.lbCache) return;
@@ -1496,7 +1497,7 @@ lb.addEventListener('click', async e => {
     if (t.dataset.view) {
       const r = lbRows.find(x => x.uid === t.dataset.view) || {...lbData(), uid: user?.uid};
       const friends = user && r.uid !== user.uid ? await lbFriends() : null;
-      lbQ('#lbBody').innerHTML = `<button data-back>Quay lại</button><h3>${esc(r.avatar)} ${esc(r.name)}</h3>
+      lbQ('#lbBody').innerHTML = `<button data-back>Quay lại</button><h3>${lbFace(r)} ${esc(r.name)}</h3>
         <p>⭐ ${num(r.stars)}/${ACH.length} sao thành tựu</p><p>Thắng ${num(r.wins)}/${num(r.games)} ván (${pct(r)})</p><p>Tài sản cao nhất: $${num(r.bestNetWorth)}</p><p>Level ${num(r.level) || 1}. Chuỗi thắng ${num(r.winStreak)}, kỷ lục ${num(r.bestStreak)}</p>
         ${friends ? `<button data-${friends.includes(r.uid) ? 'remove' : 'add'}="${esc(r.uid)}">${friends.includes(r.uid) ? 'Xóa bạn' : 'Thêm bạn'}</button>` : ''}<p id="lbMsg" role="status"></p>`;
       return;
