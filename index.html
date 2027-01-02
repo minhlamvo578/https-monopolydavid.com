@@ -2248,7 +2248,7 @@ html body #board .c.chance small,html body #board .c.chest small{display:none}
 (()=>{
 for(const b of Engine.BOARD)if(b.t==='chance'||b.t==='chest')document.getElementById('c'+b.i).classList.add(b.t);
 // chữ luôn vừa ô, dọc hay ngang
-function fitTile(c){const W=c.clientWidth-2,H=c.clientHeight;if(!W||!H)return;const strip=c.querySelector(':scope>i'),bar=strip?Math.max(5,Math.round(H*.17)):0;c.style.setProperty('--bar',bar+'px');c.style.setProperty('padding-top',(bar+1)+'px','important');
+function fitTile(c){const own=c.classList.contains('sq'),W=c.clientWidth-(own?9:2),H=c.clientHeight-(own?4:0);if(!W||!H)return;const strip=c.querySelector(':scope>i'),bar=strip?Math.max(5,Math.round(H*.17)):0;c.style.setProperty('--bar',bar+'px');c.style.setProperty('padding-top',(bar+1)+'px','important');
 const parts=[...c.children].filter(e=>/^(B|SMALL)$/.test(e.tagName)||e.classList.contains('ic')),big=c.classList.contains('chance')||c.classList.contains('chest');
 let f=Math.min(big?17:13,Math.max(6,Math.min(W,H)*(big?.34:.27)));
 const fits=()=>parts.reduce((a,e)=>a+e.offsetHeight,0)<=H-bar-2&&parts.every(e=>e.scrollWidth<=Math.min(e.clientWidth||W,W)+1);
@@ -2259,5 +2259,28 @@ new ResizeObserver(()=>fitBoard()).observe(document.getElementById('board'));
 new MutationObserver(()=>fitBoard()).observe(document.getElementById('mid'),{childList:true,subtree:true,characterData:true});
 document.fonts?.ready.then(()=>fitBoard());
 })();
+</script>
+<style>
+/* bỏ nền đen, chữ trắng viền đậm */
+body #mid #sum,body #mid #msg{background:none!important;border:0!important;box-shadow:none!important;color:#fff;text-shadow:-1.5px -1.5px 0 #101532,1.5px -1.5px 0 #101532,-1.5px 1.5px 0 #101532,1.5px 1.5px 0 #101532,0 2px 5px #000!important}
+body #mid #sum b,body #mid #sum small{text-shadow:inherit}body #mid #sum b{color:#fff}body #mid #sum small{color:#ffe27a}
+/* chữ trong ô người chơi rõ nét */
+html body .seat{background:var(--cell)!important;color:var(--ink)!important}
+html body .seat .who2,html body .seat .who2 b,html body .seat .who2 em{color:var(--ink)!important;text-shadow:none!important;opacity:1!important;filter:none!important;font-style:normal;font-weight:900;-webkit-text-stroke:0}
+html body #app #mid #mbot .seat .who2 b,html body #app #mid #mbot .seat .who2 em{font-size:13px;line-height:1.2}
+html body #board .c.sq{padding:1px 4px 3px!important}
+#pls .pl .ct-body>.cash{float:none!important;display:block;position:static!important;text-align:left}
+</style>
+<script>
+// chữ sáng nằm trên nền sáng thì đổi sang đen
+(()=>{const lum=c=>{const m=c.match(/[\d.]+/g);return m?{l:(.299*m[0]+.587*m[1]+.114*m[2])/255,a:m[3]===undefined?1:+m[3]}:{l:0,a:0}};
+const bgOf=e=>{for(;e;e=e.parentElement){const s=getComputedStyle(e),c=lum(s.backgroundColor);if(c.a>.5)return c.l;const g=s.backgroundImage.match(/rgba?\([^)]+\)/);if(g&&lum(g[0]).a>.5)return lum(g[0]).l}return 1};
+function run(){const app=document.getElementById('app');if(!app)return;app.querySelectorAll('[data-ink]').forEach(e=>{e.style.removeProperty('color');e.style.removeProperty('text-shadow');delete e.dataset.ink});
+const hit=[];app.querySelectorAll('#dock *,#side *,#dock,#side').forEach(e=>{if(e.closest('#board,button,select,.seat,.ct-av,.fr'))return;if(![...e.childNodes].some(n=>n.nodeType===3&&n.textContent.trim()))return;if(lum(getComputedStyle(e).color).l>.5&&bgOf(e)>.6)hit.push(e)});
+hit.forEach(e=>{e.dataset.ink=1;e.style.setProperty('color','#16130d','important');e.style.setProperty('text-shadow','none','important')})}
+let t=0;const later=()=>{clearTimeout(t);t=setTimeout(run,60)};
+new MutationObserver(later).observe(document.getElementById('app'),{childList:true,subtree:true,characterData:true});
+new MutationObserver(later).observe(document.body,{attributes:true,attributeFilter:['class','data-t','data-sc','data-ac']});
+addEventListener('resize',later);later()})();
 </script>
 </body></html>
