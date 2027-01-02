@@ -1037,7 +1037,7 @@ const num=v=>Math.max(-1e9,Math.min(1e9,Math.round(+v||0)));
 const txt=v=>clean(v??'').replace(/['`\\]/g,'');
 const NATS=['','🇻🇳 Việt Nam','🇺🇸 Mỹ','🇯🇵 Nhật Bản','🇰🇷 Hàn Quốc','🇨🇳 Trung Quốc','🇹🇭 Thái Lan','🇱🇦 Lào','🇰🇭 Campuchia','🇸🇬 Singapore','🇫🇷 Pháp','🇬🇧 Anh','🇩🇪 Đức','🇦🇺 Úc','🇨🇦 Canada','🌍 Khác'];
 const clip=(v,n)=>String(v??'').slice(0,n);
-const info=m=>({bio:clip(m.bio,120),nat:NATS.includes(m.nat)?m.nat:'',like:clip(m.like,40),tk:TK.includes(m.tk)?m.tk:''});
+const info=m=>({fr:Math.max(0,Math.min(200,parseInt(m.frame??m.fr)||0)),bio:clip(m.bio,120),nat:NATS.includes(m.nat)?m.nat:'',like:clip(m.like,40),tk:TK.includes(m.tk)?m.tk:''});
 // tên đã đặt trong hồ sơ (khác tên khách tự sinh) thì khóa ở màn hình tạo ván
 const named=()=>!/^Khách \d{4}$/.test(ME.name);
 function syncName(k){const i=$('#n'+k),t=$('#a'+k).value,human=t==='-1',mine=k===0&&human,def=/^(BOT \d|Người chơi \d)?$/.test(i.value);
@@ -1126,14 +1126,40 @@ m.textContent=box.innerHTML?'Kết quả cho "'+v+'"':'Không thấy ai tên nà
 box.onclick=async e=>{const b=e.target.closest('[data-lbadd]');if(!b)return;b.disabled=true;const msg=window.lbAdd?await window.lbAdd(b.dataset.lbadd):'Bảng xếp hạng chưa tải xong, thử lại sau.';m.textContent=msg;if(msg.startsWith('Đã'))b.textContent='✅ Đã thêm';else b.disabled=false};
 draw();window.lbFetch?.().then(()=>{if($('#found')===box)draw()}).catch(()=>{})}
 const totUI=t=>{const g=num(t.games),w=num(t.wins),d=num(t.draws);return`<p>Số ván: <b>${g}</b>. Thắng: <b>${w}</b>. Hòa: <b>${d}</b>. Thua: <b>${Math.max(0,g-w-d)}</b>.<br>Tỷ lệ thắng: <b>${g?Math.round(w/g*100):0}%</b><br>Tài sản ròng cao nhất: <b>$${num(t.best)}</b>. Đã xây ${num(t.built)} nhà, ${num(t.hotel)} khách sạn. Rút ${num(t.co)} Cơ Hội, ${num(t.khi)} Khí Vận.</p>${radar(t)}`+lvUI(t)};
-function cardUI(c,extra=''){const d=$('#prof');d.innerHTML=`<h3>${face(c.av,c.name)} ${esc(c.name)}</h3><small>ID ${esc(c.id)}</small>${infoUI(c)}${totUI(c.tot)}<h4>Thành tựu</h4>${achUI(c.ach)}<h4>Lịch sử đấu</h4>${c.last.length?`<div class="wdl">${c.last.map(h=>sqUI(h.r)).join('')}</div><details><summary>Lịch sử đấu chi tiết</summary>${c.last.map(h=>`<div>${sqUI(h.r)} ${mdOf(h)}, ${day(h.d)}: hạng ${num(h.rank)}/${num(h.n)}, $${num(h.net)}, ${esc(h.map)}</div>`).join('')}</details>`:'Chưa có ván nào.'}<p>${extra}<button data-go="friends">Quay lại</button><button data-go="x">Đóng</button></p>`;d.dataset.id=c.id;d.open||d.showModal();wire()}
+function cardUI(c,extra=''){const d=$('#prof');d.innerHTML=`${ctHero({name:c.name,av:c.av,fr:c.fr,lv:lvInfo(c.tot).lv,stats:[["Số ván thắng",num(c.tot?.wins)],["Nhà đã xây",num(c.tot?.built)+" căn"],["Tỷ lệ thắng",ctRate(c.tot)]]})}<small>ID ${esc(c.id)}</small>${infoUI(c)}${totUI(c.tot)}<h4>Thành tựu</h4>${achUI(c.ach)}<h4>Lịch sử đấu</h4>${c.last.length?`<div class="wdl">${c.last.map(h=>sqUI(h.r)).join('')}</div><details><summary>Lịch sử đấu chi tiết</summary>${c.last.map(h=>`<div>${sqUI(h.r)} ${mdOf(h)}, ${day(h.d)}: hạng ${num(h.rank)}/${num(h.n)}, $${num(h.net)}, ${esc(h.map)}</div>`).join('')}</details>`:'Chưa có ván nào.'}<p>${extra}<button data-go="friends">Quay lại</button><button data-go="x">Đóng</button></p>`;d.dataset.id=c.id;d.open||d.showModal();wire()}
 function profileUI(tab='me'){const d=$('#prof');d.dataset.tab=tab;let h=`<div class="tabs">${[['me','Hồ sơ'],['friends','Bạn bè'+(Object.keys(ME.reqs).length?' ('+Object.keys(ME.reqs).length+')':'')],['ach','Thành tựu'],['hist','Lịch sử']].map(([k,t])=>`<button data-go="${k}" class="${k===tab?'':'off'}">${t}</button>`).join('')}<button data-go="x">Đóng</button></div>`;
-if(tab==='me')h+=`<div class="pname"><b id="pshow">${esc((DRAFT||ME).name)}</b><button type="button" data-go="rename" aria-label="Sửa tên">✏️</button><input id="pname" maxlength="16" value="${esc((DRAFT||ME).name)}" aria-label="Tên" hidden></div><div class="pbox"><span id="pface">${face((DRAFT||ME).av,(DRAFT||ME).name)}</span><div class="fpick">${FP.map(([t,o],i)=>`<label>${t}<select data-f="${i}">${o.map((v,k)=>`<option value="${k}" ${+faceCode((DRAFT||ME).av,(DRAFT||ME).name)[i+1]===k?'selected':''}>${v}</option>`).join('')}</select></label>`).join('')}</div><button type="button" data-go="save">💾 Lưu</button></div>${fields(ME,'me')}${ctPicker()}<p>ID kết bạn: <b>${esc(ME.id)}</b></p>${totUI(ME.tot)}${Object.keys(LOC).length?'<h4>Chơi chung máy</h4>'+Object.values(LOC).map(l=>`<div>${esc(l.name)}: ${num(l.tot.wins)}/${num(l.tot.games)} ván thắng <button data-go="loc" data-id="${esc(l.id)}">Xem</button><button data-go="edit" data-id="${esc(l.id)}">Sửa</button></div>`).join(''):''}`;
+if(tab==='me')h+=`${ctHero({name:(DRAFT||ME).name,av:(DRAFT||ME).av,fr:ME.frame,lv:lvInfo(ME.tot).lv,mine:1,stats:[["Coin",num(ME.coin).toLocaleString("vi-VN")],["Nhà đã xây",num(ME.tot.built)+" căn"],["Tỷ lệ thắng",ctRate(ME.tot)]]})}${ctPanel()}<details><summary>Tùy chỉnh khuôn mặt</summary><div class="pbox"><div class="fpick">${FP.map(([t,o],i)=>`<label>${t}<select data-f="${i}">${o.map((v,k)=>`<option value="${k}" ${+faceCode((DRAFT||ME).av,(DRAFT||ME).name)[i+1]===k?'selected':''}>${v}</option>`).join('')}</select></label>`).join('')}</div></div></details>${fields(ME,'me')}<p>ID kết bạn: <b>${esc(ME.id)}</b></p>${totUI(ME.tot)}${Object.keys(LOC).length?'<h4>Chơi chung máy</h4>'+Object.values(LOC).map(l=>`<div>${esc(l.name)}: ${num(l.tot.wins)}/${num(l.tot.games)} ván thắng <button data-go="loc" data-id="${esc(l.id)}">Xem</button><button data-go="edit" data-id="${esc(l.id)}">Sửa</button></div>`).join(''):''}`;
 if(tab==='friends')h+=`<div class="row"><input id="fid" maxlength="24" placeholder="Mã 8 số hoặc tên" style="width:180px"><button data-go="find">🔍 Tìm</button><button data-go="cpid">📋 Chép mã của tôi</button></div><p id="onl">${netText()}</p><div id="found"></div><p id="fmsg" aria-live="polite">Mã của bạn: ${esc(ME.id)}. Cả hai cần đang mở game.</p>${Object.values(ME.reqs).map(c=>`<div>${face(c.av,c.name)} ${esc(c.name)} muốn kết bạn <button data-go="yes" data-id="${esc(c.id)}">Đồng ý</button><button data-go="no" data-id="${esc(c.id)}">Bỏ qua</button></div>`).join('')}<h4>Bạn bè (${Object.keys(ME.friends).length})</h4>${Object.values(ME.friends).map(c=>`<div class="frow"><span class="who"><i class="dot ${isOn(c.id)?'on':''}" data-dot="${esc(c.id)}"></i>${face(c.av,c.name)} ${esc(c.name)}<small style="display:block" data-ago="${esc(c.id)}">${ago(c.id)}</small><small style="display:block">Tỷ lệ thắng: ${c.tot?.games?Math.round(num(c.tot.wins)/c.tot.games*100):0}%</small><small style="display:block">Level ${lvInfo(c.tot).lv}, chuỗi thắng ${num(c.tot?.streak)}</small></span><button data-go="invite" data-id="${esc(c.id)}">Mời chơi</button><button data-go="view" data-id="${esc(c.id)}">Xem hồ sơ</button><button class="del" data-go="del" data-id="${esc(c.id)}">Xóa bạn</button></div>`).join('')||'Chưa có bạn nào.'}`;
 if(tab==='ach')h+=`<p>${ME.ach.length}/${ACH.length} thành tựu</p>`+achUI(ME.ach);
 if(tab==='hist')h+=ME.hist.map((x,k)=>`<div class="hr"><span>${sqUI(resOf(x))} ${mdOf(x)}, ${day(x.d)}, ${esc(x.map)}: hạng ${num(x.rank)}/${x.rows.length}, $${num(x.rows[x.rank-1].net)}</span><button data-go="game" data-id="${k}">Chi tiết</button></div>`).join('')||'<p>Chưa có ván nào.</p>';
 d.innerHTML=h;d.open||d.showModal();if(tab==='game')d.scrollTop=0;wire();if(tab==='friends')pingAll()}
-let DRAFT=null;
+let DRAFT=null,ctFr=null;
+const ctRate=t=>(t?.games?Math.round(num(t.wins)/t.games*100):0)+'%';
+const CTF=[[111,'Khung Thường','Đồng','#c07a4a','#f0c09a',0],[112,'Khung Đại Gia','Vàng','#b8860b','#ffe27a',['lv',10]],[113,'Khung Lượt Đi','Phát sáng','#1aa7e8','#b8f3ff',['lv',3]],[114,'Khung Vua Đất','Địa ốc','#a3142a','#ffd54a',['built',20]],[115,'Khung Độc Quyền','Huyền thoại','#6d28d9','#f0d7ff',['lv',20]],[116,'Khung Trong Tù','Xiềng xích','#5b6470','#c9d1dc',0]];
+(()=>{let css='';for(const[id,,,c1,c2]of CTF){const corner=id===116?'':[[12,12],[88,12],[12,88],[88,88]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="8" fill="${c1}" stroke="${c2}" stroke-width="2"/><circle cx="${x}" cy="${y}" r="3" fill="${c2}"/>`).join('');
+const top={112:'M33 14l-3-13 11 7 9-8 9 8 11-7-3 13z',113:'M50 6Q38-4 22 4q10 0 12 8zM50 6q12-10 28-2-10 0-12 8z',114:'M36 14l-2-12 9 6 7-8 7 8 9-6-2 12z',115:'M50 0l13 5-3 12-10 5-10-5-3-12z'}[id];
+const body=id===116?`<rect x="9" y="9" width="82" height="82" rx="4" fill="none" stroke="${c1}" stroke-width="7" stroke-dasharray="9 4"/><rect x="9" y="9" width="82" height="82" rx="4" fill="none" stroke="${c2}" stroke-width="2" stroke-dasharray="5 8"/><path d="M76 82v-6a7 7 0 0114 0v6" fill="none" stroke="#d9a520" stroke-width="4"/><rect x="72" y="80" width="22" height="18" rx="3" fill="#f2c14e" stroke="#6b4a00" stroke-width="2"/>`
+:`<rect x="9" y="9" width="82" height="82" rx="${id===113?41:8}" fill="none" stroke="${c1}" stroke-width="8"/><rect x="9" y="9" width="82" height="82" rx="${id===113?41:8}" fill="none" stroke="${c2}" stroke-width="2.5"/>${id===113?'':corner}${top?`<path d="${top}" fill="${c2}" stroke="${c1}" stroke-width="2"/>`:''}`;
+const s=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">${body}</svg>`;
+css+=`.fr.fr${id}{position:relative;border-color:transparent;box-shadow:none}.fr.fr${id}::after{content:'';position:absolute;inset:-12%;pointer-events:none;background:url("data:image/svg+xml,${encodeURIComponent(s)}") center/contain no-repeat${id===113||id===115?`;filter:drop-shadow(0 0 5px ${c1})`:''}}`}
+document.head.insertAdjacentHTML('beforeend','<style>'+css+'</style>')})();
+function ctOwn(r){const u=window.CTP_USER;if(u&&typeof OWNER_CONFIG!=='undefined'&&(OWNER_CONFIG.HOST_UIDS.includes(u.uid)||u.emailVerified&&OWNER_CONFIG.HOST_EMAILS.includes(u.email)))return true;return!r||(r[0]==='lv'?lvInfo(ME.tot).lv:num(ME.tot.built))>=r[1]}
+function ctHero(o){const title=o.title||(o.lv>=20?'TỶ PHÚ ĐỘC QUYỀN':o.lv>=10?'ĐẠI GIA':o.lv>=5?'NHÀ ĐẦU TƯ':'TÂN BINH');
+return`<section class="cth"><header>🎲 HỒ SƠ NGƯỜI CHƠI</header><div class="cth-body"><div class="cth-av"><span ${o.mine?'id="pface"':''} class="fr fr${num(o.fr)}">${face(o.av,o.name)}</span></div><div class="cth-info">
+${o.mine?`<div class="pname"><b id="pshow">${esc(o.name)}</b><button type="button" data-go="rename" aria-label="Sửa tên">✏️</button><input id="pname" maxlength="16" value="${esc(o.name)}" aria-label="Tên" hidden></div>`:`<div class="pname"><b>${esc(o.name)}</b></div>`}
+<span class="cth-title">👑 ${title}</span><p>Cấp ${num(o.lv)}</p>${o.stats.map(([k,v])=>`<p>${k}: <b>${esc(String(v))}</b></p>`).join('')}</div></div></section>`}
+function ctPanel(){ctFr=null;return`<div class="cth-panel"><div class="cth-tabs"><b>Đổi khung viền & avatar</b><button type="button" data-frames>Bộ sưu tập khung viền</button></div>
+<div class="cth-frames">${CTF.map(([id,n,s,,,r])=>`<button type="button" data-fr="${id}" aria-pressed="${num(ME.frame)===id}" class="${ctOwn(r)?'':'lock'}"><span class="fr fr${id}"><i></i></span>${n}<small>${ctOwn(r)?s:'🔒 '+(r[0]==='lv'?'Cấp '+r[1]:r[1]+' nhà')}</small></button>`).join('')}</div>
+<div class="cth-avs">${Object.keys(CTP.AV).map(k=>`<button type="button" data-av="k:${k}" aria-label="${CTP.AV[k][0]}">${ctFace('k:'+k)}</button>`).join('')}</div>
+<div class="cth-act"><button type="button" data-up>📷 Tải ảnh</button><button type="button" data-gm>Ảnh Gmail</button><button type="button" data-go="save">Xác nhận</button></div></div>`}
+$('#prof').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+if(b.dataset.fr){if(b.classList.contains('lock'))return toast('Chưa mở khoá khung này');ctFr=+b.dataset.fr;$('#prof').querySelectorAll('[data-fr]').forEach(x=>x.setAttribute('aria-pressed',x===b));const s=$('#prof [data-go=save]');if(s)s.textContent='Xác nhận'}
+if(b.dataset.go==='save'&&ctFr!==null){ME.frame=ctFr;ctFr=null;saveMe();if(!DRAFT)setTimeout(()=>{profileUI('me');toast('✓ Đã áp dụng')})}
+setTimeout(()=>{if(ctFr!==null&&$('#pface'))$('#pface').className='fr fr'+ctFr},30)},true);
+// bấm vào thẻ người chơi trong ván để xem hồ sơ
+document.addEventListener('click',e=>{const t=e.target.closest('#mbot .seat,#pls .who');if(!t||!E.S)return;const k=t.id?+t.id.slice(5):+t.dataset.p,p=P[k];if(!p)return;e.stopPropagation();
+const mine=NET.guest?k===NET.seat:k===mineSeat(),d=$('#prof');d.dataset.tab='view';
+d.innerHTML=ctHero({name:p.name,av:p.ai>=0?'k:'+['tycoon','lady','engineer','investor','owl','business'][k%6]:avOf(p,k),fr:mine?ME.frame:p.ai>=0?[112,113,114,115][k%4]:p.card?.fr,lv:seatLv(p,k),title:p.ai>=0?'ĐỐI THỦ MÁY':'',stats:[['Tiền mặt','$'+num(p.cash)],['Bất động sản',E.owned(k).length+' khu'],...(p.card?[['Tỷ lệ thắng',ctRate(p.card.tot)]]:mine?[['Tỷ lệ thắng',ctRate(ME.tot)]]:[])]})+'<p><button data-go="x">Đóng</button></p>';wire();d.open||d.showModal()},true);
 function ctPicker(){return`<h4>Ảnh đại diện</h4><div class="ctpk"><button type="button" data-up>📷 Tải ảnh lên</button><button type="button" data-gm>Ảnh Gmail</button><button type="button" data-frames>🖼️ Khung viền</button></div><div class="ctpk">${Object.keys(CTP.AV).map(k=>`<button type="button" data-av="k:${k}" aria-label="${CTP.AV[k][0]}">${ctFace('k:'+k)}</button>`).join('')}</div>`}
 function ctSet(a){if(!ctPic(a))return toast('Ảnh này không dùng được');const d=DRAFT||(DRAFT={name:ME.name,av:ME.av});d.av=a;$('#pface').innerHTML=face(a);const s=$('#prof [data-go=save]');if(s)s.textContent='💾 Lưu';toast('Đã chọn ảnh, bấm 💾 Lưu')}
 $('#prof').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
@@ -2097,4 +2123,28 @@ document.querySelector('#iset')?.closest('label').after(bar());
 const w=document.querySelector('#wd');if(w){const add=()=>{if(!w.querySelector('.ctac')&&w.querySelector('.tabs')){w.querySelector('.tabs').after(bar());apply()}};new MutationObserver(add).observe(w,{childList:true})}
 apply()})();
 </script>
+<style>
+#prof:has(.cth){background:#12283f!important;color:#fff!important;border:3px solid #d9b45a!important;border-radius:16px;width:min(560px,96vw)}
+#prof:has(.cth)>*:not(.cth):not(.cth-panel):not(.tabs){color:inherit}
+.cth{border:1px solid #d9b45a88;border-radius:12px;overflow:hidden;margin:8px 0;background:radial-gradient(circle at 20% 60%,#1f6b6b,#10243a 75%);color:#fff}
+.cth header{text-align:center;font-weight:900;color:#ffd979;padding:8px;border-bottom:2px solid #d9b45a;background:#0c1b2c;letter-spacing:1px}
+.cth-body{display:flex;gap:16px;padding:18px 14px;align-items:center}
+.cth-av{width:36%;max-width:150px;flex:none;padding:8px;box-sizing:border-box}
+.cth .cth-av>.fr{display:block!important;width:100%;aspect-ratio:1;margin:0;border-radius:10px}.cth-av .fr>svg{width:100%!important;height:100%!important}
+.cth-info{min-width:0}.cth-info p{margin:3px 0;color:#fff}.cth-info p b{color:#ffd979}
+.cth .pname{justify-content:flex-start;margin:0}.cth .pname b{font-size:22px;color:#fff}
+.cth-title{display:inline-block;border:1.5px solid #ffd979;color:#ffd979;border-radius:99px;padding:2px 10px;font-size:12px;font-weight:800;margin:4px 0}
+.cth-panel{border:1px solid #ffffff33;border-radius:12px;padding:8px;background:#0f2236;color:#fff}
+.cth-tabs{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:13px}
+.cth-frames{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:8px 0}
+#prof .cth-frames button{display:flex;flex-direction:column;align-items:center;margin:0;padding:12px 2px 6px;background:#1b3350;color:#fff;border:2px solid #ffffff33;border-radius:10px;font-size:11px;box-shadow:none}
+#prof .cth-frames button[aria-pressed=true]{border-color:#ffd979;box-shadow:0 0 10px #ffd979}
+.cth-frames .fr{width:54px;height:54px;margin:2px 0 12px}.cth-frames .fr i{display:block;width:100%;height:100%}.cth-frames .lock{opacity:.55}
+.cth-avs{display:flex;gap:6px;overflow-x:auto;padding:4px 0}
+#prof .cth-avs button{flex:none;width:52px;height:52px;padding:2px;margin:0;background:#1b3350}.cth-avs svg{width:100%;height:100%}
+.cth-act{display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end;margin-top:8px}
+#prof .cth-act [data-go=save]{background:#17803d;border-color:#d9b45a;min-width:120px}
+#mbot .seat,#pls .who{cursor:pointer}
+#prof:has(.cth) :is(p,small,h3,h4,summary,label,div:not(.cth *)){color:#eaf2ff}
+</style>
 </body></html>
