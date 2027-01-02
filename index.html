@@ -1840,10 +1840,10 @@ for(const key of new Set(quests().map(x=>x[0]))){const o=Q(key);for(const s in i
 last={id:end.id,xp:gain-cut,coin,mult,bots:bots.length,rp:end.ranked?num(ME.tot.rp)-rp0:null};return got};
 const show=window.showEnd;window.showEnd=(end,got)=>{show(end,got);if(last?.id===end.id&&last.rp!==null&&!last.shown){last.shown=1;const b=num(ME.tot.rp),a=b-last.rp;setTimeout(()=>window.rankUp?.(a,b),1200)}if(last?.id===end.id)$('#end').insertAdjacentHTML('afterbegin',`<p><b>+${last.xp} XP, +${last.coin} coin</b><br>Hệ số ${last.bots?'có '+last.bots+' bot':'PvP'}: ×${last.mult.toFixed(2)}<br>Rank: ${last.rp===null?'không đổi (đấu thường)':(last.rp>=0?'+':'')+last.rp+' RP, '+rankName(num(ME.tot.rp))}</p>`)};
 // ---- Giao diện
-let tab='do',pv={},only='',note='';const d=$('#wd');
+let tab='do',pv={},only='',note='',snap=null;const d=$('#wd');
 function draw(){C();season();if(host())quests().forEach(claim);saveMe();
 let h=`<p>🪙 <b>${ME.coin}</b>${host()?' (Admin)':''}</p>`+'<div class="tabs">'+[['do','Tủ đồ'],['nv','Nhiệm vụ'],['rk','Rank'],['x','Đóng']].map(([k,t])=>`<button data-tab="${k}" class="${k===tab?'on':''}">${t}</button>`).join('')+'</div>';
-if(tab==='do'){const f=pv.fr??num(ME.frame);h+=`<div class="pvbar${note?' hit':''}">${note?`<p class="pvnote" role="status">${note}</p>`:''}<div class="look"><span class="fr fr${f} pvf" title="Đổi khung">${face(pv.av||ME.av,ME.id)}</span><span class="die"><u class="on"></u></span><span class="die roll"><u></u><u></u><u></u><u></u><u class="on"></u></span></div>`;
+if(tab==='do'){const f=pv.fr??num(ME.frame);h+=`<div class="pvbar${note?' hit':''}">${note?`<p class="pvnote" role="status">${note}</p>`:''}<button data-save ${snap?'':'disabled'}>💾 Lưu thay đổi</button><div class="look"><span class="fr fr${f} pvf" title="Đổi khung">${face(pv.av||ME.av,ME.id)}</span><span class="die"><u class="on"></u></span><span class="die roll"><u></u><u></u><u></u><u></u><u class="on"></u></span></div>`;
 if(pv.k){const it=ITEMS[pv.k][1][pv.i];h+=`<p class="buy">Xem thử: <b>${it[1]}</b> ${it[2].c?`<button data-buy ${ME.coin<it[2].c?'disabled':''}>Mua ${it[2].c} coin</button>`:'(chưa mở khoá)'}</p>`}
 h+='</div>';
 if(only)h+='<button data-all>Xem toàn bộ tủ đồ</button>';
@@ -1852,12 +1852,14 @@ if(tab==='nv')h+=quests().map((x,i)=>{const o=Q(x[0]),p=host()?x[3]:Math.min(num
 if(tab==='rk'){const end=+new Date(SEASON.start+'T00:00')+(seasonNo()+1)*SEASON.days*864e5,rp=num(ME.tot.rp);h+=`<h3>${rankName(rp)}</h3><p>${rp} RP • Mùa S${seasonNo()+1} còn ${Math.max(0,Math.ceil((end-now())/864e5))} ngày</p><table>`+TIER.map((t,i)=>`<tr class="${i===tierOf(rp)?'cur':''}"><td>${badge(i)}</td><td>${t}</td><td>${MIN[i]} RP</td><td>${REW[i]} 🪙</td></tr>`).join('')+'</table>'+ME.season.hist.map(x=>`<p>${esc(x.id)}: ${rankName(num(x.rp))}</p>`).join('')}
 d.innerHTML=h;const s=d.scrollTop;d.scrollTop=s}
 d.onclick=e=>{const t=e.target.closest('button');if(!t)return;const a=t.dataset,y=d.scrollTop;
+if('save' in a){snap=null;saveMe();note='✓ Đã lưu';draw();d.scrollTop=y;return}
+if((a.k&&has(a.k,ITEMS[a.k][1][a.i])||'buy' in a)&&!snap)snap={f:ME.frame,av:ME.av,c:{...C()}};
 if(a.tab){if(a.tab==='x')return d.close();tab=a.tab;pv={};only=''}if('all'in a)only='';
 if(a.k){const it=ITEMS[a.k][1][a.i];pv={k:a.k,i:a.i};if(a.k==='fr')pv.fr=it[0];if(a.k in AVI){const c=[...faceCode(ME.av,ME.id)];c[AVI[a.k]+1]=it[0];pv.av=c.join('')}look({...C(),[a.k]:it[0]})}
 const pick=!!a.k&&has(a.k,ITEMS[a.k][1][a.i]);note=a.k?(pick?'✓ Đã đổi ':'👀 Đang xem thử ')+ITEMS[a.k][0]+': '+ITEMS[a.k][1][a.i][1]:'';
 if(pick||'buy'in a){const k=pv.k,it=ITEMS[k][1][pv.i];if('buy'in a){if(has(k,it)||ME.coin<it[2].c)return;ME.coin-=it[2].c;ME.own[k+':'+it[0]]=1}if(has(k,it)){if(k==='fr')ME.frame=it[0];else if(k in AVI)ME.av=pv.av;else{C()[k]=it[0];if(k==='t')pref('ctpTheme',it[0])}}pv={};saveMe();equipped()}
 if(a.q)claim(quests()[a.q]);draw();d.scrollTop=y};
-d.onclose=()=>{pv={};only='';note='';equipped();const p=document.querySelector('#pface');if(p)p.className='fr fr'+num(ME.frame)};
+d.onclose=()=>{if(snap){ME.frame=snap.f;ME.av=snap.av;const c=C();for(const k in c)delete c[k];Object.assign(c,snap.c);if(c.t!==undefined)pref('ctpTheme',c.t);look({...c});snap=null;saveMe()}pv={};only='';note='';equipped();const p=document.querySelector('#pface');if(p)p.className='fr fr'+num(ME.frame)};
 // bấm vào avatar (trong hồ sơ hoặc tủ đồ) để đổi khung
 document.addEventListener('click',e=>{if(!e.target.closest('#pface,.pvf'))return;tab='do';only='fr';pv={};draw();d.open||d.showModal();d.scrollTop=0});$('#wdb').onclick=()=>{draw();d.showModal()};
 // Màn hình chính là dialog toàn màn hình nên nút nổi bị che: gắn thêm nút vào trong đó
